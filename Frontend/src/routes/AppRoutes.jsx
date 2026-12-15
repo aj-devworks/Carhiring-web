@@ -9,6 +9,8 @@ import Login from "../features/auth/Login";
 import Signup from "../features/auth/Signup";
 import Booking from "../features/booking/Booking";
 import Payment from "../features/booking/Payment";
+import Agreement from "../features/booking/Agreement";
+import Confirmation from "../features/booking/Confirmation";
 function AppRoutes() {
   return (
     <Routes>
@@ -22,6 +24,8 @@ function AppRoutes() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/book/:id" element={<Booking />} />
         <Route path="/payment/:id" element={<Payment />} />
+        <Route path="/agreement/:id" element={<Agreement />} />
+        <Route path="/confirmation/:id" element={<Confirmation />} />
       </Route>
     </Routes>
   );
