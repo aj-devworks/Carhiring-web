@@ -1,26 +1,52 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Car } from "lucide-react";
+
+const links = [
+  { to: "/", label: "Home" },
+  { to: "/cars", label: "Vehicles" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
 
 function Navbar() {
   return (
     <nav className="flex items-center justify-between bg-white px-6 py-4 shadow">
       <Link
         to="/"
-        className="flex items-center gap-2 text-xl font-bold text-blue-600"
+        className="flex items-center gap-2 text-xl font-bold text-gray-900"
       >
-        <Car size={24} className="text-yellow-500 font-bold" />
+        <Car size={24} className="text-yellow-500" />
         OmarRaam
       </Link>
 
-      <div className="flex gap-6 text-gray-700">
-        <Link to="/" className="hover:text-yellow-600 ">
-          Home
+      <div className="hidden gap-8 md:flex">
+        {links.map(({ to, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `text-sm font-medium transition hover:text-yellow-500 ${
+                isActive ? "text-yellow-500" : "text-gray-700"
+              }`
+            }
+          >
+            {label}
+          </NavLink>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Link
+          to="/login"
+          className="text-sm font-medium text-gray-700 hover:text-yellow-500"
+        >
+          Log In
         </Link>
-        <Link to="/" className="hover:text-yellow-600 ">
-          About
-        </Link>
-        <Link to="/" className="hover:text-yellow-600 ">
-          Contact
+        <Link
+          to="/signup"
+          className="rounded-full bg-yellow-500 px-5 py-2 text-sm font-semibold text-gray-900 hover:bg-yellow-400"
+        >
+          Sign Up
         </Link>
       </div>
     </nav>
