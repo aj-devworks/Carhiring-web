@@ -5,9 +5,9 @@ import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 
 const info = [
-  { icon: Phone, label: "Phone", value: "+254 700 000 000" },
-  { icon: Mail, label: "Email", value: "info@omarraam.com" },
-  { icon: MapPin, label: "Location", value: "Nairobi, Kenya" },
+  { icon: Phone, label: "Phone", value: "+254 794458188" },
+  { icon: Mail, label: "Email", value: "@omarraamtravelagency@gmail.com" },
+  { icon: MapPin, label: "Location", value: "Eastleigh,Nairobi, Kenya" },
 ];
 
 function Contact() {
@@ -61,7 +61,7 @@ function Contact() {
           >
             <Input
               label="Your Name"
-              placeholder="John Doe"
+              placeholder="Ali malaq ALi"
               error={errors.name?.message}
               {...register("name", { required: "Name is required" })}
             />
@@ -69,7 +69,7 @@ function Contact() {
             <Input
               label="Email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="alimalaq56@Gmail.com"
               error={errors.email?.message}
               {...register("email", { required: "Email is required" })}
             />

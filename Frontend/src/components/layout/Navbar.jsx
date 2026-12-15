@@ -15,8 +15,10 @@ function Navbar() {
         to="/"
         className="flex items-center gap-2 text-xl font-bold text-gray-900"
       >
-        <Car size={24} className="text-yellow-500" />
-        OmarRaam
+        <Car size={24} className="text-yellow-800" />
+        <span className="text-blue-800">
+          O<span className="text-yellow-600 text-bold">R</span>
+        </span>
       </Link>
 
       <div className="hidden gap-8 md:flex">

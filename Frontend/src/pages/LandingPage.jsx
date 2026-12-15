@@ -54,13 +54,13 @@ function LandingPage() {
           </p>
 
           <h1 className="font-display text-5xl font-extrabold leading-tight md:text-7xl">
-            Drive Your Journey with
+            Drive Your Dream Car with
             <br />
-            <span className="text-white">Omar</span>
-            <span className="text-yellow-500">Raam</span>
+            <span className="text-blue-600">Omar</span>
+            <span className="text-yellow-700">Raam</span>
           </h1>
 
-          <p className="mt-6 max-w-2xl text-lg text-gray-200 md:text-xl">
+          <p className="mt-6 max-w-2xl text-lg text-gray-200 md:text-xl font-bold">
             Pick your vehicle, pay securely online, sign your agreement and
             collect your keys. It's that simple.
           </p>

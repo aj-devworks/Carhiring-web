@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { Car } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import image from "../../../public/photos/car2.jpeg";
 
 function Login() {
   const {
@@ -21,6 +22,7 @@ function Login() {
   return (
     <section className="flex min-h-[80vh] items-center justify-center px-6 py-12">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+        <img src={image} alt="" />
         <div className="text-center">
           <Car size={32} className="mx-auto text-yellow-500" />
           <h1 className="mt-3 font-display text-3xl font-bold text-gray-900">
