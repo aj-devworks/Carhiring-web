@@ -1,11 +1,13 @@
-import Navbar from "./components/layout/Navbar";
+import { Toaster } from "react-hot-toast";
 import AppRoutes from "./routes/AppRoutes";
 
-const App = () => {
+function App() {
   return (
-    <div>
+    <>
+      <Toaster position="top-right" />
       <AppRoutes />
-    </div>
+    </>
   );
-};
+}
+
 export default App;
