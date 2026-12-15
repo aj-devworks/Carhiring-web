@@ -1,55 +1,62 @@
-import { Link } from "react-router-dom";
-import { Users, Settings2, Fuel } from "lucide-react";
+import { useState } from "react";
+import VehicleCard from "./VehicleCard";
+import { vehicles } from "./vehicles.mock";
 
-function VehicleCard({ vehicle }) {
-  const { id, name, image, seats, transmission, fuel, pricePerDay, available } =
-    vehicle;
+const filters = [
+  { label: "All", value: "all" },
+  { label: "Cars", value: "car" },
+  { label: "Bikes", value: "bike" },
+  { label: "Group", value: "group" },
+];
+
+function Cars() {
+  const [active, setActive] = useState("all");
+
+  const filtered =
+    active === "all" ? vehicles : vehicles.filter((v) => v.type === active);
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
-      <img src={image} alt={name} className="h-48 w-full object-cover" />
-
-      <div className="p-5">
-        <div className="flex items-start justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">{name}</h3>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              available
-                ? "bg-green-100 text-green-700"
-                : "bg-red-100 text-red-700"
-            }`}
-          >
-            {available ? "Available" : "Booked"}
-          </span>
-        </div>
-
-        <div className="mt-4 flex gap-4 text-sm text-gray-600">
-          <span className="flex items-center gap-1">
-            <Users size={16} /> {seats}
-          </span>
-          <span className="flex items-center gap-1">
-            <Settings2 size={16} /> {transmission}
-          </span>
-          <span className="flex items-center gap-1">
-            <Fuel size={16} /> {fuel}
-          </span>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between">
-          <p className="text-xl font-bold text-gray-900">
-            KES {pricePerDay.toLocaleString()}
-            <span className="text-sm font-normal text-gray-500"> /day</span>
+    <section className="px-6 py-16">
+      <div className="mx-auto max-w-6xl">
+        <div className="text-center">
+          <h1 className="font-display text-4xl font-bold text-gray-900">
+            Our Vehicles
+          </h1>
+          <p className="mt-3 text-gray-600">
+            Choose the ride that fits your trip.
           </p>
-          <Link
-            to={`/cars/${id}`}
-            className="rounded-full bg-yellow-500 px-5 py-2 text-sm font-semibold text-gray-900 hover:bg-yellow-400"
-          >
-            Rent Now
-          </Link>
         </div>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {filters.map(({ label, value }) => (
+            <button
+              key={value}
+              onClick={() => setActive(value)}
+              className={`rounded-full px-5 py-2 text-sm font-medium transition ${
+                active === value
+                  ? "bg-yellow-500 text-gray-900"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((vehicle) => (
+            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
+          <p className="mt-10 text-center text-gray-500">
+            No vehicles in this category yet.
+          </p>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
 
-export default VehicleCard;
+export default Cars;

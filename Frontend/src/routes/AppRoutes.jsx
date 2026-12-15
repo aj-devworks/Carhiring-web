@@ -3,6 +3,8 @@ import Layout from "../components/layout/Layout";
 import LandingPage from "../pages/LandingPage";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
+import Cars from "../features/vehicles/Cars";
+import VehicleDetails from "../features/vehicles/VehicleDetails";
 
 function AppRoutes() {
   return (
@@ -11,6 +13,8 @@ function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/cars" element={<Cars />} />
+        <Route path="/cars/:id" element={<VehicleDetails />} />
       </Route>
     </Routes>
   );
