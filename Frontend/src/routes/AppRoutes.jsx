@@ -19,7 +19,7 @@ function AppRoutes() {
         <Route path="/cars/:id" element={<VehicleDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/signup" element={<Booking />} />
+        <Route path="/book/:id" element={<Booking />} />
       </Route>
     </Routes>
   );
