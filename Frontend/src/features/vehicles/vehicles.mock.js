@@ -21,4 +21,15 @@ export const vehicles = [
     pricePerDay: 3500,
     available: true,
   },
+  {
+    id: 3,
+    name: "Toyota Hiace",
+    type: "group",
+    image: "https://placehold.co/600x400",
+    seats: 14,
+    transmission: "Manual",
+    fuel: "Diesel",
+    pricePerDay: 9000,
+    available: true,
+  },
 ];
