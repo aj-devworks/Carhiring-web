@@ -7,6 +7,7 @@ import Cars from "../features/vehicles/Cars";
 import VehicleDetails from "../features/vehicles/VehicleDetails";
 import Login from "../features/auth/Login";
 import Signup from "../features/auth/Signup";
+import Booking from "../features/booking/Booking";
 function AppRoutes() {
   return (
     <Routes>
@@ -18,6 +19,7 @@ function AppRoutes() {
         <Route path="/cars/:id" element={<VehicleDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/signup" element={<Booking />} />
       </Route>
     </Routes>
   );

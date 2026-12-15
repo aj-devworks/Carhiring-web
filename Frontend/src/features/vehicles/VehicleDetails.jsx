@@ -71,12 +71,21 @@ function VehicleDetails() {
               <span className="text-base font-normal text-gray-500"> /day</span>
             </p>
 
-            <button
-              disabled={!available}
-              className="mt-8 w-full rounded-full bg-yellow-500 px-8 py-4 font-semibold text-gray-900 hover:bg-yellow-400 disabled:cursor-not-allowed disabled:bg-gray-300"
-            >
-              Book This Vehicle
-            </button>
+            {available ? (
+              <Link
+                to={`/book/${vehicle.id}`}
+                className="mt-8 block w-full rounded-full bg-yellow-500 px-8 py-4 text-center font-semibold text-gray-900 hover:bg-yellow-400"
+              >
+                Book This Vehicle
+              </Link>
+            ) : (
+              <button
+                disabled
+                className="mt-8 w-full cursor-not-allowed rounded-full bg-gray-300 px-8 py-4 font-semibold text-gray-900"
+              >
+                Not Available
+              </button>
+            )}
           </div>
         </div>
       </div>
