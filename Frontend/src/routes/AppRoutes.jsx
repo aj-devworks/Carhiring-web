@@ -11,6 +11,7 @@ import Booking from "../features/booking/Booking";
 import Payment from "../features/booking/Payment";
 import Agreement from "../features/booking/Agreement";
 import Confirmation from "../features/booking/Confirmation";
+import AdminVehicles from "../features/admin/AdminVehicles";
 function AppRoutes() {
   return (
     <Routes>
@@ -26,6 +27,7 @@ function AppRoutes() {
         <Route path="/payment/:id" element={<Payment />} />
         <Route path="/agreement/:id" element={<Agreement />} />
         <Route path="/confirmation/:id" element={<Confirmation />} />
+        <Route path="/admin/vehicles" element={<AdminVehicles />} />
       </Route>
     </Routes>
   );
