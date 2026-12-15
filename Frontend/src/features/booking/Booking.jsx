@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import toast from "react-hot-toast";
 import { ArrowLeft } from "lucide-react";
 import Button from "../../components/ui/Button";
 import { vehicles } from "../vehicles/vehicles.mock";
-import { Link, useNavigate, useParams } from "react-router-dom";
 
 function Booking() {
   const { id } = useParams();
