@@ -1,4 +1,11 @@
+import Navbar from "./components/layout/Navbar";
+import AppRoutes from "./routes/AppRoutes";
+
 const App = () => {
-  return <h1 className="font-bold text-red-500 text-center">Hello</h1>;
+  return (
+    <div>
+      <AppRoutes />
+    </div>
+  );
 };
 export default App;
