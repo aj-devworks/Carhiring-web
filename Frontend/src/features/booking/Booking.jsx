@@ -6,9 +6,11 @@ import toast from "react-hot-toast";
 import { ArrowLeft } from "lucide-react";
 import Button from "../../components/ui/Button";
 import { vehicles } from "../vehicles/vehicles.mock";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 function Booking() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const vehicle = vehicles.find((v) => v.id === Number(id));
 
   const [startDate, setStartDate] = useState(null);
@@ -38,10 +40,10 @@ function Booking() {
       toast.error("Please select pickup and return dates");
       return;
     }
-    // Next step (payment) comes later.
-    toast.success(`Dates saved: ${days} day(s)`);
+    navigate(`/payment/${vehicle.id}`, {
+      state: { startDate, endDate, days, total },
+    });
   };
-
   return (
     <section className="px-6 py-12">
       <div className="mx-auto max-w-4xl">
