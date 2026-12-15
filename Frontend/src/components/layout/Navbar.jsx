@@ -8,18 +8,18 @@ function Navbar() {
         to="/"
         className="flex items-center gap-2 text-xl font-bold text-blue-600"
       >
-        <Car size={24} />
+        <Car size={24} className="text-yellow-500 font-bold" />
         OmarRaam
       </Link>
 
       <div className="flex gap-6 text-gray-700">
-        <Link to="/" className="hover:text-blue-600">
+        <Link to="/" className="hover:text-yellow-600 ">
           Home
         </Link>
-        <Link to="/about" className="hover:text-blue-600">
+        <Link to="/" className="hover:text-yellow-600 ">
           About
         </Link>
-        <Link to="/contact" className="hover:text-blue-600">
+        <Link to="/" className="hover:text-yellow-600 ">
           Contact
         </Link>
       </div>
