@@ -25,7 +25,7 @@ function Login() {
         <img
           src="/photos/car2.jpeg"
           alt="Rental vehicle"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover rounded-2xl"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
         <div className="relative z-10 flex h-full flex-col justify-end p-12 text-white">
