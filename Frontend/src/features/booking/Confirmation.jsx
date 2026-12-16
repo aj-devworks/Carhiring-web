@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { CheckCircle, KeyRound, MapPin, IdCard } from "lucide-react";
-import { vehicles } from "../vehicles/vehicles.mock";
-
+import { useVehicles } from "../../hooks/useVehicles";
 function Confirmation() {
+  const { vehicles } = useVehicles();
   const { id } = useParams();
   const { state } = useLocation();
   const vehicle = vehicles.find((v) => v.id === Number(id));

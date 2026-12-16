@@ -5,9 +5,9 @@ import "react-datepicker/dist/react-datepicker.css";
 import toast from "react-hot-toast";
 import { ArrowLeft } from "lucide-react";
 import Button from "../../components/ui/Button";
-import { vehicles } from "../vehicles/vehicles.mock";
-
+import { useVehicles } from "../../hooks/useVehicles";
 function Booking() {
+  const { vehicles } = useVehicles();
   const { id } = useParams();
   const navigate = useNavigate();
   const vehicle = vehicles.find((v) => v.id === Number(id));

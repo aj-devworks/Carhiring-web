@@ -1,8 +1,9 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Users, Settings2, Fuel } from "lucide-react";
-import { vehicles } from "./vehicles.mock";
+import { useVehicles } from "../../hooks/useVehicles";
 
 function VehicleDetails() {
+  const { vehicles } = useVehicles();
   const { id } = useParams();
   const vehicle = vehicles.find((v) => v.id === Number(id));
 

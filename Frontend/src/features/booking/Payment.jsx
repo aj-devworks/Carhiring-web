@@ -9,9 +9,9 @@ import toast from "react-hot-toast";
 import { Smartphone } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import { vehicles } from "../vehicles/vehicles.mock";
-
+import { useVehicles } from "../../hooks/useVehicles";
 function Payment() {
+  const { vehicles } = useVehicles();
   const { id } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();

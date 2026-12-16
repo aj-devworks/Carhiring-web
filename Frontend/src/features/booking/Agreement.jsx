@@ -9,18 +9,18 @@ import toast from "react-hot-toast";
 import { FileSignature } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import { vehicles } from "../vehicles/vehicles.mock";
-
+import { useVehicles } from "../../hooks/useVehicles";
 const terms = [
   "The renter must hold a valid driving licence for the full rental period.",
   "The vehicle must be returned on the agreed date, in the same condition and with the same fuel level.",
   "The renter is responsible for any traffic fines or damage caused during the rental period.",
   "Late returns are charged at the daily rental rate for each extra day.",
   "The vehicle must not be used for racing, towing or any illegal activity.",
-  "OmarRaam may cancel the booking if any of these terms are broken.",
+  "AzaamCars may cancel the booking if any of these terms are broken.",
 ];
 
 function Agreement() {
+  const { vehicles } = useVehicles();
   const { id } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -92,7 +92,7 @@ function Agreement() {
 
           <Input
             label="Sign with your full name"
-            placeholder="John Doe"
+            placeholder="Aisha Osman Ibrahim"
             error={errors.signature?.message}
             {...register("signature", {
               required: "Your signature is required",
