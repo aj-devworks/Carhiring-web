@@ -56,8 +56,8 @@ function LandingPage() {
           <h1 className="font-display text-5xl font-extrabold leading-tight md:text-7xl">
             Drive Your Dream Car with
             <br />
-            <span className="text-blue-600">Omar</span>
-            <span className="text-yellow-700">Raam</span>
+            <span className="text-blue-600">Azam</span>
+            <span className="text-yellow-700">Cars</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg text-gray-200 md:text-xl font-bold">

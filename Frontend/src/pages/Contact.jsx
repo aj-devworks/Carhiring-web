@@ -5,8 +5,8 @@ import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 
 const info = [
-  { icon: Phone, label: "Phone", value: "+254 794458188" },
-  { icon: Mail, label: "Email", value: "@omarraamtravelagency@gmail.com" },
+  { icon: Phone, label: "Phone", value: "+254 759392343" },
+  { icon: Mail, label: "Email", value: "@azamtravel23@gmail.com" },
   { icon: MapPin, label: "Location", value: "Eastleigh,Nairobi, Kenya" },
 ];
 

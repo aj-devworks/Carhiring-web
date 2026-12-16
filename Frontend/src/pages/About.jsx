@@ -30,7 +30,7 @@ function About() {
           Car Hire, Made Simple
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-300">
-          At OmarRaam, we believe renting a vehicle should be quick and
+          At AzamCars, we believe renting a vehicle should be quick and
           stress-free. No queues and no paperwork pile-ups, just a smooth online
           process from booking to keys.
         </p>

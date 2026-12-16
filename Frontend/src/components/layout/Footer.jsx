@@ -7,7 +7,7 @@ function Footer() {
         <div className="flex items-center gap-2 text-lg font-bold text-white">
           <Car size={24} className="text-yellow-800" />
           <span className="text-blue-500">
-            A<span className="text-yellow-600 text-bold">Z</span>
+            Az<span className="text-yellow-600 text-bold">C</span>
           </span>
         </div>
         <p className="text-sm">
