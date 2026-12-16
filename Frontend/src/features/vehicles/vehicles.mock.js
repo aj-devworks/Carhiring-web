@@ -13,7 +13,7 @@ export const vehicles = [
   {
     id: 2,
     name: "Honda CB500",
-    type: "bike",
+    type: "car",
     image: "../../../public/photos/car2.jpeg",
     seats: 2,
     transmission: "Manual",
@@ -24,7 +24,7 @@ export const vehicles = [
   {
     id: 3,
     name: "Toyota Hiace",
-    type: "group",
+    type: "car",
     image: "../../../public/photos/car3.jpeg",
     seats: 14,
     transmission: "Manual",

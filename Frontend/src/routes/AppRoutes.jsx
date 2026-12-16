@@ -12,11 +12,17 @@ import Payment from "../features/booking/Payment";
 import Agreement from "../features/booking/Agreement";
 import Confirmation from "../features/booking/Confirmation";
 import AdminVehicles from "../features/admin/AdminVehicles";
+import Bike from "../features/vehicles/Bike";
+import GroupCars from "../features/vehicles/GroupCars";
+import Tourist from "../features/vehicles/Tourist";
 function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/bikes" element={<Bike />} />
+        <Route path="/group-cars" element={<GroupCars />} />
+        <Route path="/tourist" element={<Tourist />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/cars" element={<Cars />} />

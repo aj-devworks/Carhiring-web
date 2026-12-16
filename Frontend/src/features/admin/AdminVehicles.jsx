@@ -125,6 +125,7 @@ function AdminVehicles() {
               <option>Diesel</option>
               <option>Hybrid</option>
               <option>Electric</option>
+              <option value="tourist">Tourist</option>
             </select>
           </div>
 
