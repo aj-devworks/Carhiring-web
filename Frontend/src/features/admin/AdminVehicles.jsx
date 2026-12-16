@@ -1,13 +1,14 @@
-import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Plus, Trash2 } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import { vehicles as initialVehicles } from "../vehicles/vehicles.mock";
+import { useVehicles } from "../../hooks/useVehicles";
+import { photos } from "../vehicles/photos";
 
 function AdminVehicles() {
-  const [vehicles, setVehicles] = useState(initialVehicles);
+  const { vehicles, addVehicle, updatePrice, toggleAvailable, removeVehicle } =
+    useVehicles();
 
   const {
     register,
@@ -16,47 +17,35 @@ function AdminVehicles() {
     watch,
     formState: { errors },
   } = useForm({
-    defaultValues: { type: "car", transmission: "Automatic", fuel: "Petrol" },
+    defaultValues: {
+      type: "car",
+      transmission: "Automatic",
+      fuel: "Petrol",
+      image: "",
+    },
   });
 
-  const imageFile = watch("image");
-  const preview = useMemo(
-    () => (imageFile?.[0] ? URL.createObjectURL(imageFile[0]) : null),
-    [imageFile],
-  );
+  const preview = watch("image");
 
   const onSubmit = (data) => {
-    // Mock for now. We'll upload the photo and save through the API later.
-    const newVehicle = {
+    // Mock for now. We'll save through the API later.
+    addVehicle({
       id: Date.now(),
       name: data.name,
       type: data.type,
-      image: URL.createObjectURL(data.image[0]),
+      image: data.image,
       seats: Number(data.seats),
       transmission: data.transmission,
       fuel: data.fuel,
       pricePerDay: Number(data.pricePerDay),
       available: true,
-    };
-    setVehicles((prev) => [newVehicle, ...prev]);
+    });
     toast.success("Vehicle added");
     reset();
   };
 
-  const updatePrice = (id, price) => {
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, pricePerDay: Number(price) } : v)),
-    );
-  };
-
-  const toggleAvailable = (id) => {
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, available: !v.available } : v)),
-    );
-  };
-
-  const removeVehicle = (id) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== id));
+  const handleRemove = (id) => {
+    removeVehicle(id);
     toast.success("Vehicle removed");
   };
 
@@ -143,12 +132,17 @@ function AdminVehicles() {
             <label className="mb-1 block text-sm font-medium text-gray-700">
               Vehicle Photo
             </label>
-            <input
-              type="file"
-              accept="image/*"
-              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-yellow-500 file:px-4 file:py-2 file:font-semibold file:text-gray-900 hover:file:bg-yellow-400"
-              {...register("image", { required: "Photo is required" })}
-            />
+            <select
+              className={selectClass}
+              {...register("image", { required: "Please choose a photo" })}
+            >
+              <option value="">Select a photo</option>
+              {photos.map((p) => (
+                <option key={p.src} value={p.src}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
             {errors.image && (
               <p className="mt-1 text-sm text-red-600">
                 {errors.image.message}
@@ -222,7 +216,7 @@ function AdminVehicles() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button
-                      onClick={() => removeVehicle(v.id)}
+                      onClick={() => handleRemove(v.id)}
                       className="text-red-500 hover:text-red-700"
                       aria-label={`Remove ${v.name}`}
                     >
