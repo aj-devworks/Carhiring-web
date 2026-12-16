@@ -23,7 +23,7 @@ function Login() {
       {/* Image side */}
       <div className="relative hidden lg:block">
         <img
-          src="/photos/car2.jpeg"
+          src="/photos/login.jpeg"
           alt="Rental vehicle"
           className="absolute inset-0 h-full w-full object-cover rounded-2xl"
         />
@@ -32,7 +32,7 @@ function Login() {
           <h2 className="font-display text-4xl font-bold leading-tight">
             Your next ride is
             <br />
-            <span className="text-yellow-500">one login away.</span>
+            <span className="text-orange-500">one login away.</span>
           </h2>
           <p className="mt-4 max-w-sm text-gray-200">
             Pick a vehicle, pay online, sign your agreement and collect your

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import VehicleCard from "./VehicleCard";
-import { vehicles } from "./vehicles.mock";
-
+import { useVehicles } from "../../hooks/useVehicles";
 const filters = [
   { label: "All", value: "all" },
   { label: "Cars", value: "car" },
@@ -10,6 +9,7 @@ const filters = [
 ];
 
 function Cars() {
+  const { vehicles } = useVehicles();
   const [active, setActive] = useState("all");
 
   const filtered =

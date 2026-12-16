@@ -7,8 +7,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import VehicleCard from "../features/vehicles/VehicleCard";
-import { vehicles } from "../features/vehicles/vehicles.mock";
-
+import { useVehicles } from "../hooks/useVehicles";
 const steps = [
   {
     icon: Car,
@@ -33,6 +32,7 @@ const steps = [
 ];
 
 function LandingPage() {
+  const { vehicles } = useVehicles();
   return (
     <>
       {/* Hero */}
