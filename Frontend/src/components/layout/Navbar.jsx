@@ -17,7 +17,7 @@ function Navbar() {
       >
         <Car size={24} className="text-yellow-800" />
         <span className="text-blue-800">
-          O<span className="text-yellow-600 text-bold">R</span>
+          A<span className="text-yellow-600 text-bold">Z</span>
         </span>
       </Link>
 

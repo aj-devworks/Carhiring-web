@@ -7,11 +7,11 @@ function Footer() {
         <div className="flex items-center gap-2 text-lg font-bold text-white">
           <Car size={24} className="text-yellow-800" />
           <span className="text-blue-500">
-            O<span className="text-yellow-600 text-bold">R</span>
+            A<span className="text-yellow-600 text-bold">Z</span>
           </span>
         </div>
         <p className="text-sm">
-          © {new Date().getFullYear()} OmarRaam. All rights reserved.
+          © {new Date().getFullYear()} AZAM. All rights reserved.
         </p>
       </div>
     </footer>
