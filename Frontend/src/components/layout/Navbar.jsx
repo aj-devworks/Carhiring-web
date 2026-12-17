@@ -44,9 +44,14 @@ function Navbar() {
         ))}
 
         {user?.role === "admin" && (
-          <NavLink to="/admin/vehicles" className={navLinkClass}>
-            Admin
-          </NavLink>
+          <>
+            <NavLink to="/admin/vehicles" className={navLinkClass}>
+              Manage Vehicles
+            </NavLink>
+            <NavLink to="/admin/bookings" className={navLinkClass}>
+              Bookings
+            </NavLink>
+          </>
         )}
 
         {user?.role === "client" && (

@@ -40,6 +40,7 @@ function AppRoutes() {
         </Route>
         <Route element={<Protected role="admin" />}>
           <Route path="/admin/vehicles" element={<AdminVehicles />} />
+          <Route path="/admin/bookings" element={<AdminBookings />} />
         </Route>{" "}
       </Route>
     </Routes>
