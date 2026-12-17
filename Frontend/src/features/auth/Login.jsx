@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Car } from "lucide-react";
@@ -9,6 +9,7 @@ import { useAuth } from "../../hooks/useAuth";
 function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     register,
     handleSubmit,
@@ -19,7 +20,8 @@ function Login() {
     // Mock for now. We'll connect the real API later.
     const user = login(data.email);
     toast.success("Logged in");
-    navigate(user.role === "admin" ? "/admin/vehicles" : "/");
+    const from = location.state?.from?.pathname;
+    navigate(from || (user.role === "admin" ? "/admin/vehicles" : "/"));
   };
 
   return (
