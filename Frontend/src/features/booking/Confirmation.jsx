@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { CheckCircle, KeyRound, MapPin, IdCard } from "lucide-react";
 import { useVehicles } from "../../hooks/useVehicles";
@@ -8,15 +7,9 @@ function Confirmation() {
   const { state } = useLocation();
   const vehicle = vehicles.find((v) => v.id === Number(id));
 
-  // Mock reference. The backend will generate the real one later.
-  const [reference] = useState(
-    () => "OR-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
-  );
-
   if (!vehicle || !state) return <Navigate to="/cars" replace />;
 
-  const { startDate, endDate, days, total } = state;
-
+  const { startDate, endDate, days, total, reference } = state;
   return (
     <section className="px-6 py-12">
       <div className="mx-auto max-w-2xl">
