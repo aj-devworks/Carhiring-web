@@ -30,10 +30,12 @@ function AppRoutes() {
         <Route path="/cars/:id" element={<VehicleDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/book/:id" element={<Booking />} />
-        <Route path="/payment/:id" element={<Payment />} />
-        <Route path="/agreement/:id" element={<Agreement />} />
-        <Route path="/confirmation/:id" element={<Confirmation />} />
+        <Route element={<Protected />}>
+          <Route path="/book/:id" element={<Booking />} />
+          <Route path="/payment/:id" element={<Payment />} />
+          <Route path="/agreement/:id" element={<Agreement />} />
+          <Route path="/confirmation/:id" element={<Confirmation />} />
+        </Route>
         <Route element={<Protected role="admin" />}>
           <Route path="/admin/vehicles" element={<AdminVehicles />} />
         </Route>{" "}
