@@ -25,6 +25,11 @@ export function VehiclesProvider({ children }) {
   const removeVehicle = (id) => {
     setVehicles((prev) => prev.filter((v) => v.id !== id));
   };
+  const setAvailability = (id, available) => {
+    setVehicles((prev) =>
+      prev.map((v) => (v.id === id ? { ...v, available } : v)),
+    );
+  };
 
   return (
     <VehiclesContext.Provider
@@ -34,6 +39,7 @@ export function VehiclesProvider({ children }) {
         updatePrice,
         toggleAvailable,
         removeVehicle,
+        setVehicles,
       }}
     >
       {children}

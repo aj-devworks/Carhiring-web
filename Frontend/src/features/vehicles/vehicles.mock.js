@@ -19,11 +19,7 @@ export const vehicles = [
     transmission: "Manual",
     fuel: "Petrol",
     pricePerDay: 3500,
-    available: true,const setAvailability = (id, available) => {
-  setVehicles((prev) =>
-    prev.map((v) => (v.id === id ? { ...v, available } : v))
-  );
-};
+    available: true,
   },
   {
     id: 3,
