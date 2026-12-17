@@ -1,11 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Car } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 
 function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
@@ -14,8 +17,9 @@ function Login() {
 
   const onSubmit = async (data) => {
     // Mock for now. We'll connect the real API later.
-    console.log(data);
-    toast.success("Logged in (mock)");
+    const user = login(data.email);
+    toast.success("Logged in");
+    navigate(user.role === "admin" ? "/admin/vehicles" : "/");
   };
 
   return (

@@ -15,6 +15,7 @@ import AdminVehicles from "../features/admin/AdminVehicles";
 import Bike from "../features/vehicles/Bike";
 import GroupCars from "../features/vehicles/GroupCars";
 import Tourist from "../features/vehicles/Tourist";
+import Protected from "./Protected";
 function AppRoutes() {
   return (
     <Routes>
@@ -33,7 +34,9 @@ function AppRoutes() {
         <Route path="/payment/:id" element={<Payment />} />
         <Route path="/agreement/:id" element={<Agreement />} />
         <Route path="/confirmation/:id" element={<Confirmation />} />
-        <Route path="/admin/vehicles" element={<AdminVehicles />} />
+        <Route element={<Protected role="admin" />}>
+          <Route path="/admin/vehicles" element={<AdminVehicles />} />
+        </Route>{" "}
       </Route>
     </Routes>
   );
