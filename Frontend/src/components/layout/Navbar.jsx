@@ -3,7 +3,10 @@ import { Car } from "lucide-react";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/cars", label: "Vehicles" },
+  { to: "/cars", label: "Cars" },
+  { to: "/bikes", label: "Bikes" },
+  { to: "/group-cars", label: "Group" },
+  { to: "/tourist", label: "Tourist" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -21,7 +24,7 @@ function Navbar() {
         </span>
       </Link>
 
-      <div className="hidden gap-8 md:flex">
+      <div className="hidden gap-5 md:flex">
         {links.map(({ to, label }) => (
           <NavLink
             key={to}

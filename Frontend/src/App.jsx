@@ -1,13 +1,16 @@
 import { Toaster } from "react-hot-toast";
 import AppRoutes from "./routes/AppRoutes";
 import { VehiclesProvider } from "./features/vehicles/VehiclesContext";
+import { AuthProvider } from "./features/auth/AuthContext";
 
 function App() {
   return (
-    <VehiclesProvider>
-      <Toaster position="top-right" />
-      <AppRoutes />
-    </VehiclesProvider>
+    <AuthProvider>
+      <VehiclesProvider>
+        <Toaster position="top-right" />
+        <AppRoutes />
+      </VehiclesProvider>
+    </AuthProvider>
   );
 }
 
