@@ -10,6 +10,8 @@ import { FileSignature } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import { useVehicles } from "../../hooks/useVehicles";
+import { useBookings } from "../../hooks/useBookings";
+import { useAuth } from "../../hooks/useAuth";
 const terms = [
   "The renter must hold a valid driving licence for the full rental period.",
   "The vehicle must be returned on the agreed date, in the same condition and with the same fuel level.",
@@ -32,16 +34,30 @@ function Agreement() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm();
+  const { addBooking } = useBookings();
+  const { user } = useAuth();
 
   if (!vehicle || !state) return <Navigate to="/cars" replace />;
 
   const signature = watch("signature");
 
   const onSubmit = async (data) => {
-    // Mock for now. We'll save the signed agreement through the API later.
-    console.log({ ...data, signedAt: new Date().toISOString() });
+    // Mock for now. The backend will save the booking and signed agreement later.
+    const booking = addBooking({
+      userEmail: user.email,
+      vehicleId: vehicle.id,
+      vehicleName: vehicle.name,
+      image: vehicle.image,
+      startDate: state.startDate,
+      endDate: state.endDate,
+      days: state.days,
+      total: state.total,
+      signature: data.signature,
+    });
     toast.success("Agreement signed");
-    navigate(`/confirmation/${vehicle.id}`, { state });
+    navigate(`/confirmation/${vehicle.id}`, {
+      state: { ...state, reference: booking.reference },
+    });
   };
 
   return (

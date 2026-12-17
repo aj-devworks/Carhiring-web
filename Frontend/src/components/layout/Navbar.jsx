@@ -33,7 +33,9 @@ function Navbar() {
         className="flex items-center gap-2 text-xl font-bold text-gray-900"
       >
         <Car size={24} className="text-yellow-500" />
-        OmarRaam
+        <span className="font-bold text-blue-800 ">
+          AZ<span className="font-bold text-yellow-800">C</span>
+        </span>
       </Link>
 
       <div className="hidden gap-5 md:flex">
