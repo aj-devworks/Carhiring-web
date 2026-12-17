@@ -33,9 +33,7 @@ function Navbar() {
         className="flex items-center gap-2 text-xl font-bold text-gray-900"
       >
         <Car size={24} className="text-yellow-500" />
-        <span className="font-bold text-blue-800 ">
-          AZ<span className="font-bold text-yellow-800">C</span>
-        </span>
+        OmarRaam
       </Link>
 
       <div className="hidden gap-5 md:flex">
@@ -48,6 +46,12 @@ function Navbar() {
         {user?.role === "admin" && (
           <NavLink to="/admin/vehicles" className={navLinkClass}>
             Admin
+          </NavLink>
+        )}
+
+        {user?.role === "client" && (
+          <NavLink to="/my-bookings" className={navLinkClass}>
+            My Bookings
           </NavLink>
         )}
       </div>

@@ -16,6 +16,7 @@ import Bike from "../features/vehicles/Bike";
 import GroupCars from "../features/vehicles/GroupCars";
 import Tourist from "../features/vehicles/Tourist";
 import Protected from "./Protected";
+import MyBooking from "../features/booking/MyBooking";
 function AppRoutes() {
   return (
     <Routes>
@@ -32,6 +33,7 @@ function AppRoutes() {
         <Route path="/signup" element={<Signup />} />
         <Route element={<Protected />}>
           <Route path="/book/:id" element={<Booking />} />
+          <Route path="/my-bookings" element={<MyBooking />} />
           <Route path="/payment/:id" element={<Payment />} />
           <Route path="/agreement/:id" element={<Agreement />} />
           <Route path="/confirmation/:id" element={<Confirmation />} />
