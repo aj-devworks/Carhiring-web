@@ -36,7 +36,7 @@ function Navbar() {
         OmarRaam
       </Link>
 
-      <div className="hidden gap-5 md:flex">
+      <div className="hidden gap-3 md:flex">
         {links.map(({ to, label }) => (
           <NavLink key={to} to={to} className={navLinkClass}>
             {label}

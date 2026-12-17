@@ -17,6 +17,7 @@ import GroupCars from "../features/vehicles/GroupCars";
 import Tourist from "../features/vehicles/Tourist";
 import Protected from "./Protected";
 import MyBooking from "../features/booking/MyBooking";
+import AdminBookings from "../features/admin/AdminBookings";
 function AppRoutes() {
   return (
     <Routes>
