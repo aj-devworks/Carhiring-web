@@ -27,6 +27,24 @@ function Booking() {
       </section>
     );
   }
+  if (!vehicle.available) {
+    return (
+      <section className="px-6 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-gray-900">
+          This vehicle is currently booked
+        </h1>
+        <p className="mt-3 text-gray-600">
+          Please choose another vehicle or check back later.
+        </p>
+        <Link
+          to="/cars"
+          className="mt-6 inline-block rounded-full bg-yellow-500 px-8 py-3 font-semibold text-gray-900 hover:bg-yellow-400"
+        >
+          Browse Vehicles
+        </Link>
+      </section>
+    );
+  }
 
   const days =
     startDate && endDate
