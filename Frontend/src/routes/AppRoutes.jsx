@@ -18,6 +18,7 @@ import Tourist from "../features/vehicles/Tourist";
 import Protected from "./Protected";
 import MyBooking from "../features/booking/MyBooking";
 import AdminBookings from "../features/admin/AdminBookings";
+import AdminDashboard from "../features/admin/AdminDashboard";
 function AppRoutes() {
   return (
     <Routes>
@@ -42,7 +43,8 @@ function AppRoutes() {
         <Route element={<Protected role="admin" />}>
           <Route path="/admin/vehicles" element={<AdminVehicles />} />
           <Route path="/admin/bookings" element={<AdminBookings />} />
-        </Route>{" "}
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Route>
       </Route>
     </Routes>
   );
