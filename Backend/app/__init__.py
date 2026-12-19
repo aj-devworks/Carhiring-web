@@ -7,7 +7,11 @@ from app.utils.error_handlers import register_error_handlers
 from app.routes.auth_route import auth_bp 
 from app.routes.auth_route import auth_bp
 from app.routes.vehicle_route import vehicle_bp 
-from app.routes.booking_route import booking_bp
+from app.routes.booking_route import booking_bp 
+from app.routes.payment_route import payment_bp 
+from app.routes.agreement_route import agreement_bp 
+
+
 
 
 
@@ -27,7 +31,9 @@ def create_app(config_class=Config):
     register_error_handlers(app) 
     app.register_blueprint(auth_bp)
     app.register_blueprint(vehicle_bp)
-    app.register_blueprint(booking_bp)
+    app.register_blueprint(booking_bp) 
+    app.register_blueprint(payment_bp) 
+    app.register_blueprint(agreement_bp)
 
     @app.get("/api/health")
     def health():
