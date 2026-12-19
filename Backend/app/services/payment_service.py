@@ -1,0 +1,72 @@
+from app.repositories import booking_rep, payment_rep
+from app.integrations import mpesa_integ
+from app.services import booking_service
+from app.utils.error_handlers import AppError
+
+
+def start_payment(user_id, data):
+    booking = booking_rep.get_by_id(data["booking_id"])
+    if not booking or booking.user_id != user_id:
+        raise AppError("Booking not found", 404)
+    if booking.status != "pending":
+        raise AppError("This booking is not waiting for payment", 409)
+    if payment_rep.has_successful_payment(booking.id):
+        raise AppError("This booking is already paid", 409)
+
+    # The amount comes from the booking, never from the client.
+    payment = payment_rep.create(
+        {
+            "booking_id": booking.id,
+            "phone": mpesa_integ.format_phone(data["phone"]),
+            "amount": booking.total,
+            "status": "pending",
+        }
+    )
+
+    try:
+        ids = mpesa_integ.stk_push(data["phone"], booking.total, booking.reference)
+    except AppError:
+        payment_rep.mark_failed(payment, "Could not send the payment prompt")
+        raise
+
+    return payment_rep.save_request_ids(
+        payment, ids["merchant_request_id"], ids["checkout_request_id"]
+    )
+
+
+def handle_callback(payload):
+    """Called when Safaricom reports the result of a payment."""
+    try:
+        callback = payload["Body"]["stkCallback"]
+        checkout_id = callback["CheckoutRequestID"]
+        result_code = callback["ResultCode"]
+    except (KeyError, TypeError):
+        return  # not a valid callback, ignore it
+
+    payment = payment_rep.get_by_checkout_request_id(checkout_id)
+
+    # Unknown payment, or one we already processed: ignore it.
+    # Safaricom can send the same callback more than once.
+    if not payment or payment.status != "pending":
+        return
+
+    if result_code == 0:
+        items = callback.get("CallbackMetadata", {}).get("Item", [])
+        receipt = next(
+            (i.get("Value") for i in items if i.get("Name") == "MpesaReceiptNumber"),
+            None,
+        )
+        payment_rep.mark_success(payment, receipt)
+        booking_rep.update_status(payment.booking, "paid")
+    else:
+        payment_rep.mark_failed(payment, callback.get("ResultDesc", "Payment failed"))
+
+
+def get_payment_status(booking_id, user_id, role):
+    # This also checks that the booking belongs to the user.
+    booking_service.get_booking(booking_id, user_id, role)
+
+    payment = payment_rep.get_latest_for_booking(booking_id)
+    if not payment:
+        raise AppError("No payment found for this booking", 404)
+    return payment
