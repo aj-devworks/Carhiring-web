@@ -1,19 +1,38 @@
 import { useState } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import toast from "react-hot-toast";
 import { ArrowLeft } from "lucide-react";
 import Button from "../../components/ui/Button";
 import { useVehicles } from "../../hooks/useVehicles";
+import client, { getErrorMessage, imageUrl } from "../../api/client";
+
+// Format as YYYY-MM-DD using local time, so the date doesn't shift a day.
+const toDateString = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
+
+const daysBetween = (start, end) => {
+  const a = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  const b = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+  return Math.max(1, Math.round((b - a) / (1000 * 60 * 60 * 24)));
+};
+
 function Booking() {
-  const { vehicles } = useVehicles();
+  const { vehicles, loading } = useVehicles();
   const { id } = useParams();
   const navigate = useNavigate();
   const vehicle = vehicles.find((v) => v.id === Number(id));
 
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return <p className="px-6 py-20 text-center text-gray-500">Loading...</p>;
+  }
 
   if (!vehicle) {
     return (
@@ -27,11 +46,12 @@ function Booking() {
       </section>
     );
   }
+
   if (!vehicle.available) {
     return (
       <section className="px-6 py-20 text-center">
         <h1 className="font-display text-3xl font-bold text-gray-900">
-          This vehicle is currently booked
+          This vehicle is currently unavailable
         </h1>
         <p className="mt-3 text-gray-600">
           Please choose another vehicle or check back later.
@@ -46,21 +66,31 @@ function Booking() {
     );
   }
 
-  const days =
-    startDate && endDate
-      ? Math.max(1, Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)))
-      : 0;
+  // This is only an estimate. The server calculates the real total.
+  const days = startDate && endDate ? daysBetween(startDate, endDate) : 0;
   const total = days * vehicle.pricePerDay;
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!startDate || !endDate) {
       toast.error("Please select pickup and return dates");
       return;
     }
-    navigate(`/payment/${vehicle.id}`, {
-      state: { startDate, endDate, days, total },
-    });
+
+    setSubmitting(true);
+    try {
+      const { data } = await client.post("/bookings", {
+        vehicleId: vehicle.id,
+        startDate: toDateString(startDate),
+        endDate: toDateString(endDate),
+      });
+      navigate(`/payment/${data.booking.id}`);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
+
   return (
     <section className="px-6 py-12">
       <div className="mx-auto max-w-4xl">
@@ -109,7 +139,7 @@ function Booking() {
 
           <div className="rounded-2xl bg-white p-8 shadow-lg">
             <img
-              src={vehicle.image}
+              src={imageUrl(vehicle.image)}
               alt={vehicle.name}
               className="h-40 w-full rounded-xl object-cover"
             />
@@ -133,8 +163,12 @@ function Booking() {
               <span>KES {total.toLocaleString()}</span>
             </p>
 
-            <Button onClick={handleContinue} className="mt-6 w-full">
-              Continue
+            <Button
+              onClick={handleContinue}
+              disabled={submitting}
+              className="mt-6 w-full"
+            >
+              {submitting ? "Creating booking..." : "Continue"}
             </Button>
           </div>
         </div>

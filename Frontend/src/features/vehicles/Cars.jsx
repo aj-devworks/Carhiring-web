@@ -1,6 +1,7 @@
 import { useState } from "react";
 import VehicleCard from "./VehicleCard";
 import { useVehicles } from "../../hooks/useVehicles";
+
 const filters = [
   { label: "All", value: "all" },
   { label: "Cars", value: "car" },
@@ -9,7 +10,7 @@ const filters = [
 ];
 
 function Cars() {
-  const { vehicles } = useVehicles();
+  const { vehicles, loading } = useVehicles();
   const [active, setActive] = useState("all");
 
   const filtered =
@@ -49,7 +50,11 @@ function Cars() {
           ))}
         </div>
 
-        {filtered.length === 0 && (
+        {loading && (
+          <p className="mt-10 text-center text-gray-500">Loading vehicles...</p>
+        )}
+
+        {!loading && filtered.length === 0 && (
           <p className="mt-10 text-center text-gray-500">
             No vehicles in this category yet.
           </p>

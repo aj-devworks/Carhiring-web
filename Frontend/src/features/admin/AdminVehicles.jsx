@@ -1,52 +1,77 @@
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Plus, Trash2 } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import { useVehicles } from "../../hooks/useVehicles";
-import { photos } from "../vehicles/photos";
+import client, { getErrorMessage, imageUrl } from "../../api/client";
 
 function AdminVehicles() {
-  const { vehicles, addVehicle, updatePrice, toggleAvailable, removeVehicle } =
-    useVehicles();
+  const { vehicles, loading, refresh } = useVehicles();
 
   const {
     register,
     handleSubmit,
     reset,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
-    defaultValues: {
-      type: "car",
-      transmission: "Automatic",
-      fuel: "Petrol",
-      image: "",
-    },
+    defaultValues: { type: "car", transmission: "Automatic", fuel: "Petrol" },
   });
 
-  const preview = watch("image");
+  const imageFile = watch("image");
+  const preview = useMemo(
+    () => (imageFile?.[0] ? URL.createObjectURL(imageFile[0]) : null),
+    [imageFile],
+  );
 
-  const onSubmit = (data) => {
-    // Mock for now. We'll save through the API later.
-    addVehicle({
-      id: Date.now(),
-      name: data.name,
-      type: data.type,
-      image: data.image,
-      seats: Number(data.seats),
-      transmission: data.transmission,
-      fuel: data.fuel,
-      pricePerDay: Number(data.pricePerDay),
-      available: true,
-    });
-    toast.success("Vehicle added");
-    reset();
+  const onSubmit = async (data) => {
+    const form = new FormData();
+    form.append("name", data.name);
+    form.append("type", data.type);
+    form.append("seats", data.seats);
+    form.append("transmission", data.transmission);
+    form.append("fuel", data.fuel);
+    form.append("pricePerDay", data.pricePerDay);
+    form.append("image", data.image[0]);
+
+    try {
+      await client.post("/vehicles", form);
+      toast.success("Vehicle added");
+      reset();
+      refresh();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
-  const handleRemove = (id) => {
-    removeVehicle(id);
-    toast.success("Vehicle removed");
+  const updateVehicle = async (id, changes, successMessage) => {
+    try {
+      await client.patch(`/vehicles/${id}`, changes);
+      if (successMessage) toast.success(successMessage);
+      refresh();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+      refresh();
+    }
+  };
+
+  const handlePriceBlur = (vehicle, value) => {
+    const price = Number(value);
+    if (!price || price === vehicle.pricePerDay) return;
+    updateVehicle(vehicle.id, { pricePerDay: price }, "Price updated");
+  };
+
+  const handleRemove = async (vehicle) => {
+    if (!window.confirm(`Delete ${vehicle.name}?`)) return;
+    try {
+      await client.delete(`/vehicles/${vehicle.id}`);
+      toast.success("Vehicle removed");
+      refresh();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
   const selectClass =
@@ -81,6 +106,7 @@ function AdminVehicles() {
               <option value="car">Car</option>
               <option value="bike">Bike</option>
               <option value="group">Group</option>
+              <option value="tourist">Tourist</option>
             </select>
           </div>
 
@@ -125,7 +151,6 @@ function AdminVehicles() {
               <option>Diesel</option>
               <option>Hybrid</option>
               <option>Electric</option>
-              <option value="tourist">Tourist</option>
             </select>
           </div>
 
@@ -133,17 +158,12 @@ function AdminVehicles() {
             <label className="mb-1 block text-sm font-medium text-gray-700">
               Vehicle Photo
             </label>
-            <select
-              className={selectClass}
-              {...register("image", { required: "Please choose a photo" })}
-            >
-              <option value="">Select a photo</option>
-              {photos.map((p) => (
-                <option key={p.src} value={p.src}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-yellow-500 file:px-4 file:py-2 file:font-semibold file:text-gray-900 hover:file:bg-yellow-400"
+              {...register("image", { required: "Photo is required" })}
+            />
             {errors.image && (
               <p className="mt-1 text-sm text-red-600">
                 {errors.image.message}
@@ -159,9 +179,10 @@ function AdminVehicles() {
           </div>
 
           <div className="flex items-end">
-            <Button type="submit" className="w-full">
+            <Button type="submit" disabled={isSubmitting} className="w-full">
               <span className="inline-flex items-center justify-center gap-2">
-                <Plus size={18} /> Add Vehicle
+                <Plus size={18} />
+                {isSubmitting ? "Adding..." : "Add Vehicle"}
               </span>
             </Button>
           </div>
@@ -184,7 +205,7 @@ function AdminVehicles() {
                 <tr key={v.id} className="border-t">
                   <td className="px-6 py-4">
                     <img
-                      src={v.image}
+                      src={imageUrl(v.image)}
                       alt={v.name}
                       className="h-12 w-16 rounded-lg object-cover"
                     />
@@ -197,27 +218,30 @@ function AdminVehicles() {
                   </td>
                   <td className="px-6 py-4">
                     <input
+                      key={`${v.id}-${v.pricePerDay}`}
                       type="number"
-                      value={v.pricePerDay}
-                      onChange={(e) => updatePrice(v.id, e.target.value)}
+                      defaultValue={v.pricePerDay}
+                      onBlur={(e) => handlePriceBlur(v, e.target.value)}
                       className="w-28 rounded-lg border border-gray-300 px-3 py-2 outline-none focus:ring-2 focus:ring-yellow-500"
                     />
                   </td>
                   <td className="px-6 py-4">
                     <button
-                      onClick={() => toggleAvailable(v.id)}
+                      onClick={() =>
+                        updateVehicle(v.id, { available: !v.available })
+                      }
                       className={`rounded-full px-3 py-1 text-xs font-medium ${
                         v.available
                           ? "bg-green-100 text-green-700"
                           : "bg-red-100 text-red-700"
                       }`}
                     >
-                      {v.available ? "Available" : "Booked"}
+                      {v.available ? "Available" : "Unavailable"}
                     </button>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button
-                      onClick={() => handleRemove(v.id)}
+                      onClick={() => handleRemove(v)}
                       className="text-red-500 hover:text-red-700"
                       aria-label={`Remove ${v.name}`}
                     >
@@ -228,6 +252,10 @@ function AdminVehicles() {
               ))}
             </tbody>
           </table>
+
+          {loading && (
+            <p className="p-6 text-center text-gray-500">Loading...</p>
+          )}
         </div>
       </div>
     </section>

@@ -2,7 +2,7 @@ import VehicleCard from "./VehicleCard";
 import { useVehicles } from "../../hooks/useVehicles";
 
 function VehicleListPage({ title, subtitle, type }) {
-  const { vehicles } = useVehicles();
+  const { vehicles, loading } = useVehicles();
   const filtered = vehicles.filter((v) => v.type === type);
 
   return (
@@ -21,7 +21,11 @@ function VehicleListPage({ title, subtitle, type }) {
           ))}
         </div>
 
-        {filtered.length === 0 && (
+        {loading && (
+          <p className="mt-10 text-center text-gray-500">Loading vehicles...</p>
+        )}
+
+        {!loading && filtered.length === 0 && (
           <p className="mt-10 text-center text-gray-500">
             No vehicles in this category yet.
           </p>
