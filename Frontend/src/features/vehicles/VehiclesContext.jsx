@@ -1,48 +1,31 @@
-import { createContext, useState } from "react";
-import { vehicles as initialVehicles } from "./vehicles.mock";
+import { createContext, useCallback, useEffect, useState } from "react";
+import client from "../../api/client";
 
 export const VehiclesContext = createContext(null);
 
 export function VehiclesProvider({ children }) {
-  const [vehicles, setVehicles] = useState(initialVehicles);
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const addVehicle = (vehicle) => {
-    setVehicles((prev) => [vehicle, ...prev]);
-  };
+  const refresh = useCallback(async () => {
+    try {
+      const { data } = await client.get("/vehicles");
+      setVehicles(data.vehicles);
+      setError(null);
+    } catch {
+      setError("Could not load vehicles. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const updatePrice = (id, price) => {
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, pricePerDay: Number(price) } : v)),
-    );
-  };
-
-  const toggleAvailable = (id) => {
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, available: !v.available } : v)),
-    );
-  };
-
-  const setAvailability = (id, available) => {
-    setVehicles((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, available } : v)),
-    );
-  };
-
-  const removeVehicle = (id) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== id));
-  };
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   return (
-    <VehiclesContext.Provider
-      value={{
-        vehicles,
-        addVehicle,
-        updatePrice,
-        toggleAvailable,
-        setAvailability,
-        removeVehicle,
-      }}
-    >
+    <VehiclesContext.Provider value={{ vehicles, loading, error, refresh }}>
       {children}
     </VehiclesContext.Provider>
   );

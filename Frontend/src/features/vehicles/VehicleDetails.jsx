@@ -1,11 +1,16 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Users, Settings2, Fuel } from "lucide-react";
 import { useVehicles } from "../../hooks/useVehicles";
+import { imageUrl } from "../../api/client";
 
 function VehicleDetails() {
-  const { vehicles } = useVehicles();
+  const { vehicles, loading } = useVehicles();
   const { id } = useParams();
   const vehicle = vehicles.find((v) => v.id === Number(id));
+
+  if (loading) {
+    return <p className="px-6 py-20 text-center text-gray-500">Loading...</p>;
+  }
 
   if (!vehicle) {
     return (
@@ -35,7 +40,7 @@ function VehicleDetails() {
 
         <div className="mt-6 grid gap-10 md:grid-cols-2">
           <img
-            src={image}
+            src={imageUrl(image)}
             alt={name}
             className="h-80 w-full rounded-2xl object-cover shadow"
           />

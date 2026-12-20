@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Users, Settings2, Fuel } from "lucide-react";
+import { imageUrl } from "../../api/client";
 
 function VehicleCard({ vehicle }) {
   const { id, name, image, seats, transmission, fuel, pricePerDay, available } =
@@ -7,7 +8,11 @@ function VehicleCard({ vehicle }) {
 
   return (
     <div className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
-      <img src={image} alt={name} className="h-48 w-full object-cover" />
+      <img
+        src={imageUrl(image)}
+        alt={name}
+        className="h-48 w-full object-cover"
+      />
 
       <div className="p-5">
         <div className="flex items-start justify-between">
