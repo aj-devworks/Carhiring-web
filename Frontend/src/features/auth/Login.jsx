@@ -5,11 +5,13 @@ import { Car } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import { useAuth } from "../../hooks/useAuth";
+import { getErrorMessage } from "../../api/client";
 
 function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
   const {
     register,
     handleSubmit,
@@ -17,11 +19,14 @@ function Login() {
   } = useForm();
 
   const onSubmit = async (data) => {
-    // Mock for now. We'll connect the real API later.
-    const user = login(data.email);
-    toast.success("Logged in");
-    const from = location.state?.from?.pathname;
-    navigate(from || (user.role === "admin" ? "/admin/vehicles" : "/"));
+    try {
+      const user = await login(data.email, data.password);
+      toast.success("Logged in");
+      const from = location.state?.from?.pathname;
+      navigate(from || (user.role === "admin" ? "/admin" : "/"));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
   return (
@@ -31,14 +36,14 @@ function Login() {
         <img
           src="/photos/login.jpeg"
           alt="Rental vehicle"
-          className="absolute inset-0 h-full w-full object-cover rounded-2xl"
+          className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
         <div className="relative z-10 flex h-full flex-col justify-end p-12 text-white">
           <h2 className="font-display text-4xl font-bold leading-tight">
             Your next ride is
             <br />
-            <span className="text-orange-500">one login away.</span>
+            <span className="text-yellow-500">one login away.</span>
           </h2>
           <p className="mt-4 max-w-sm text-gray-200">
             Pick a vehicle, pay online, sign your agreement and collect your

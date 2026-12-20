@@ -1,4 +1,5 @@
 import { createContext, useState } from "react";
+import client from "../../api/client";
 
 export const AuthContext = createContext(null);
 
@@ -8,18 +9,18 @@ export function AuthProvider({ children }) {
     return saved ? JSON.parse(saved) : null;
   });
 
-  // Mock login. The real API will decide the role later.
-  const login = (email) => {
-    const role = email === "admin@omarraam.com" ? "admin" : "client";
-    const loggedIn = { email, role };
-    setUser(loggedIn);
-    localStorage.setItem("user", JSON.stringify(loggedIn));
-    return loggedIn;
+  const login = async (email, password) => {
+    const { data } = await client.post("/auth/login", { email, password });
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    setUser(data.user);
+    return data.user;
   };
 
   const logout = () => {
-    setUser(null);
+    localStorage.removeItem("token");
     localStorage.removeItem("user");
+    setUser(null);
   };
 
   return (

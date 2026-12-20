@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { Car } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import client, { getErrorMessage } from "../../api/client";
 
 function Signup() {
   const navigate = useNavigate();
@@ -15,10 +16,18 @@ function Signup() {
   } = useForm();
 
   const onSubmit = async (data) => {
-    // Mock for now. We'll connect the real API later.
-    console.log(data);
-    toast.success("Account created (mock)");
-    navigate("/login");
+    try {
+      await client.post("/auth/signup", {
+        full_name: data.name,
+        email: data.email,
+        phone: data.phone,
+        password: data.password,
+      });
+      toast.success("Account created. Please log in.");
+      navigate("/login");
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
 
   return (
@@ -33,9 +42,9 @@ function Signup() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
         <div className="relative z-10 flex h-full flex-col justify-end p-12 text-white">
           <h2 className="font-display text-4xl font-bold leading-tight">
-            Join <span className="text-bold text-blue-500">AzamCars</span> and
+            Join OmarRaam and
             <br />
-            <span className="text-orange-500">hit the road today.</span>
+            <span className="text-yellow-500">hit the road today.</span>
           </h2>
           <p className="mt-4 max-w-sm text-gray-200">
             Create your account in a minute and book your first ride online.
@@ -78,9 +87,15 @@ function Signup() {
             <Input
               label="Phone Number"
               type="tel"
-              placeholder="07XX XXX XXX"
+              placeholder="0712345678"
               error={errors.phone?.message}
-              {...register("phone", { required: "Phone number is required" })}
+              {...register("phone", {
+                required: "Phone number is required",
+                pattern: {
+                  value: /^(07|01)\d{8}$/,
+                  message: "Enter a valid number, e.g. 0712345678",
+                },
+              })}
             />
 
             <Input
