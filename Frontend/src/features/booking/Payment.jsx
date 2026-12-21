@@ -1,21 +1,23 @@
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Smartphone } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import { useVehicles } from "../../hooks/useVehicles";
+import client, { getErrorMessage, imageUrl } from "../../api/client";
+
+const formatDate = (s) => new Date(`${s}T00:00:00`).toLocaleDateString();
+const POLL_MS = 3000;
+const MAX_WAIT_MS = 120000;
+
 function Payment() {
-  const { vehicles } = useVehicles();
-  const { id } = useParams();
-  const { state } = useLocation();
+  const { id } = useParams(); // this is now the booking id
   const navigate = useNavigate();
-  const vehicle = vehicles.find((v) => v.id === Number(id));
+
+  const [booking, setBooking] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [waiting, setWaiting] = useState(false);
 
   const {
     register,
@@ -23,18 +25,98 @@ function Payment() {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  // If someone opens this page directly, send them back to start
-  if (!vehicle || !state) return <Navigate to="/cars" replace />;
+  // Load the booking.
+  useEffect(() => {
+    let cancelled = false;
 
-  const { startDate, endDate, days, total } = state;
+    client
+      .get(`/bookings/${id}`)
+      .then(({ data }) => {
+        if (cancelled) return;
+        const b = data.booking;
+        if (b.status === "paid") {
+          navigate(`/agreement/${b.id}`, { replace: true });
+        } else if (b.status === "signed") {
+          navigate("/my-bookings", { replace: true });
+        } else {
+          setBooking(b);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate]);
+
+  // After the prompt is sent, check the payment every few seconds.
+  useEffect(() => {
+    if (!waiting) return;
+    const startedAt = Date.now();
+
+    const timer = setInterval(async () => {
+      try {
+        const { data } = await client.get(`/payments/booking/${id}`);
+        const status = data.payment.status;
+
+        if (status === "success") {
+          clearInterval(timer);
+          setWaiting(false);
+          toast.success("Payment received");
+          navigate(`/agreement/${id}`, { replace: true });
+        } else if (status === "failed") {
+          clearInterval(timer);
+          setWaiting(false);
+          toast.error("Payment failed or was cancelled. Please try again.");
+        } else if (Date.now() - startedAt > MAX_WAIT_MS) {
+          clearInterval(timer);
+          setWaiting(false);
+          toast.error(
+            "We didn't get a payment confirmation. If money was deducted, contact us with your booking reference.",
+          );
+        }
+      } catch {
+        // Network hiccup. Keep trying until the time runs out.
+      }
+    }, POLL_MS);
+
+    return () => clearInterval(timer);
+  }, [waiting, id, navigate]);
 
   const onSubmit = async (data) => {
-    // Mock M-Pesa prompt. We'll connect the real API later.
-    console.log(data);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    toast.success("Payment received (mock)");
-    navigate(`/agreement/${vehicle.id}`, { state });
+    try {
+      await client.post("/payments/stk", {
+        bookingId: Number(id),
+        phone: data.phone,
+      });
+      toast.success("Check your phone and enter your M-Pesa PIN");
+      setWaiting(true);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
+
+  if (loading) {
+    return <p className="px-6 py-20 text-center text-gray-500">Loading...</p>;
+  }
+
+  if (!booking) {
+    return (
+      <section className="px-6 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-gray-900">
+          Booking not found
+        </h1>
+        <Link to="/cars" className="mt-4 inline-block text-yellow-600">
+          Back to vehicles
+        </Link>
+      </section>
+    );
+  }
+
+  const { vehicle } = booking;
 
   return (
     <section className="px-6 py-12">
@@ -63,7 +145,8 @@ function Payment() {
             <Input
               label="M-Pesa Phone Number"
               type="tel"
-              placeholder="07XXXXXXXX"
+              placeholder="0712345678"
+              disabled={waiting}
               error={errors.phone?.message}
               {...register("phone", {
                 required: "Phone number is required",
@@ -74,34 +157,57 @@ function Payment() {
               })}
             />
 
-            <Button type="submit" disabled={isSubmitting} className="w-full">
+            <Button
+              type="submit"
+              disabled={isSubmitting || waiting}
+              className="w-full"
+            >
               {isSubmitting
-                ? "Waiting for payment..."
-                : `Pay KES ${total.toLocaleString()}`}
+                ? "Sending prompt..."
+                : waiting
+                  ? "Waiting for payment..."
+                  : `Pay KES ${booking.total.toLocaleString()}`}
             </Button>
+
+            {waiting && (
+              <p className="text-center text-sm text-gray-500">
+                Enter your M-Pesa PIN on your phone. This page updates
+                automatically.
+              </p>
+            )}
           </form>
 
           <div className="rounded-2xl bg-white p-8 shadow-lg">
-            <h2 className="text-xl font-semibold text-gray-900">
+            <img
+              src={imageUrl(vehicle.image)}
+              alt={vehicle.name}
+              className="h-40 w-full rounded-xl object-cover"
+            />
+            <h2 className="mt-4 text-xl font-semibold text-gray-900">
               {vehicle.name}
             </h2>
+            <p className="mt-1 text-xs tracking-wider text-yellow-700">
+              {booking.reference}
+            </p>
+
             <div className="mt-4 space-y-2 text-sm text-gray-600">
               <p className="flex justify-between">
                 <span>Pickup</span>
-                <span>{startDate.toLocaleDateString()}</span>
+                <span>{formatDate(booking.startDate)}</span>
               </p>
               <p className="flex justify-between">
                 <span>Return</span>
-                <span>{endDate.toLocaleDateString()}</span>
+                <span>{formatDate(booking.endDate)}</span>
               </p>
               <p className="flex justify-between">
                 <span>Days</span>
-                <span>{days}</span>
+                <span>{booking.days}</span>
               </p>
             </div>
+
             <p className="mt-4 flex justify-between border-t pt-4 text-lg font-bold text-gray-900">
               <span>Total</span>
-              <span>KES {total.toLocaleString()}</span>
+              <span>KES {booking.total.toLocaleString()}</span>
             </p>
           </div>
         </div>

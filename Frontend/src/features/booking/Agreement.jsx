@@ -1,17 +1,11 @@
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { FileSignature } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import { useVehicles } from "../../hooks/useVehicles";
-import { useBookings } from "../../hooks/useBookings";
-import { useAuth } from "../../hooks/useAuth";
+import client, { getErrorMessage } from "../../api/client";
 
 const terms = [
   "The renter must hold a valid driving licence for the full rental period.",
@@ -19,15 +13,17 @@ const terms = [
   "The renter is responsible for any traffic fines or damage caused during the rental period.",
   "Late returns are charged at the daily rental rate for each extra day.",
   "The vehicle must not be used for racing, towing or any illegal activity.",
-  "AzaamCars may cancel the booking if any of these terms are broken.",
+  "OmarRaam may cancel the booking if any of these terms are broken.",
 ];
 
+const formatDate = (s) => new Date(`${s}T00:00:00`).toLocaleDateString();
+
 function Agreement() {
-  const { vehicles, setAvailability } = useVehicles();
-  const { id } = useParams();
-  const { state } = useLocation();
+  const { id } = useParams(); // booking id
   const navigate = useNavigate();
-  const vehicle = vehicles.find((v) => v.id === Number(id));
+
+  const [booking, setBooking] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const {
     register,
@@ -35,32 +31,65 @@ function Agreement() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm();
-  const { addBooking } = useBookings();
-  const { user } = useAuth();
-
-  if (!vehicle || !state) return <Navigate to="/cars" replace />;
 
   const signature = watch("signature");
 
+  useEffect(() => {
+    let cancelled = false;
+
+    client
+      .get(`/bookings/${id}`)
+      .then(({ data }) => {
+        if (cancelled) return;
+        const b = data.booking;
+        if (b.status === "pending") {
+          navigate(`/payment/${b.id}`, { replace: true });
+        } else if (b.status === "signed") {
+          navigate(`/confirmation/${b.id}`, { replace: true });
+        } else {
+          setBooking(b);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate]);
+
   const onSubmit = async (data) => {
-    // Mock for now. The backend will save the booking and signed agreement later.
-    const booking = addBooking({
-      userEmail: user.email,
-      vehicleId: vehicle.id,
-      vehicleName: vehicle.name,
-      image: vehicle.image,
-      startDate: state.startDate,
-      endDate: state.endDate,
-      days: state.days,
-      total: state.total,
-      signature: data.signature,
-    });
-    setAvailability(vehicle.id, false);
-    toast.success("Agreement signed");
-    navigate(`/confirmation/${vehicle.id}`, {
-      state: { ...state, reference: booking.reference },
-    });
+    try {
+      await client.post("/agreements", {
+        bookingId: Number(id),
+        agreed: data.agreed,
+        signature: data.signature,
+      });
+      toast.success("Agreement signed");
+      navigate(`/confirmation/${id}`);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
   };
+
+  if (loading) {
+    return <p className="px-6 py-20 text-center text-gray-500">Loading...</p>;
+  }
+
+  if (!booking) {
+    return (
+      <section className="px-6 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-gray-900">
+          Booking not found
+        </h1>
+        <Link to="/cars" className="mt-4 inline-block text-yellow-600">
+          Back to vehicles
+        </Link>
+      </section>
+    );
+  }
 
   return (
     <section className="px-6 py-12">
@@ -78,11 +107,14 @@ function Agreement() {
         >
           <div className="max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 p-5">
             <p className="text-sm font-semibold text-gray-900">
-              Vehicle: {vehicle.name}
+              Vehicle: {booking.vehicle.name}
             </p>
             <p className="mt-1 text-sm text-gray-600">
-              Period: {state.startDate.toLocaleDateString()} to{" "}
-              {state.endDate.toLocaleDateString()} ({state.days} days)
+              Period: {formatDate(booking.startDate)} to{" "}
+              {formatDate(booking.endDate)} ({booking.days} days)
+            </p>
+            <p className="mt-1 text-xs tracking-wider text-yellow-700">
+              {booking.reference}
             </p>
 
             <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-gray-700">
@@ -110,7 +142,7 @@ function Agreement() {
 
           <Input
             label="Sign with your full name"
-            placeholder="Aisha Osman Ibrahim"
+            placeholder="Your full name"
             error={errors.signature?.message}
             {...register("signature", {
               required: "Your signature is required",
@@ -132,7 +164,7 @@ function Agreement() {
           <Button type="submit" disabled={isSubmitting} className="w-full">
             <span className="inline-flex items-center justify-center gap-2">
               <FileSignature size={18} />
-              Sign Agreement
+              {isSubmitting ? "Signing..." : "Sign Agreement"}
             </span>
           </Button>
         </form>
