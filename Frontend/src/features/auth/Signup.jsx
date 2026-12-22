@@ -42,7 +42,7 @@ function Signup() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
         <div className="relative z-10 flex h-full flex-col justify-end p-12 text-white">
           <h2 className="font-display text-4xl font-bold leading-tight">
-            Join OmarRaam and
+            Join AzamCars and
             <br />
             <span className="text-yellow-500">hit the road today.</span>
           </h2>
@@ -71,7 +71,7 @@ function Signup() {
           >
             <Input
               label="Full Name"
-              placeholder="John Doe"
+              placeholder="Ali malaq"
               error={errors.name?.message}
               {...register("name", { required: "Full name is required" })}
             />
@@ -79,7 +79,7 @@ function Signup() {
             <Input
               label="Email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="you@Gmail.com"
               error={errors.email?.message}
               {...register("email", { required: "Email is required" })}
             />

@@ -12,7 +12,7 @@ const POLL_MS = 3000;
 const MAX_WAIT_MS = 120000;
 
 function Payment() {
-  const { id } = useParams(); // this is now the booking id
+  const { id } = useParams(); // this is the booking id
   const navigate = useNavigate();
 
   const [booking, setBooking] = useState(null);
@@ -111,6 +111,25 @@ function Payment() {
         </h1>
         <Link to="/cars" className="mt-4 inline-block text-yellow-600">
           Back to vehicles
+        </Link>
+      </section>
+    );
+  }
+
+  if (booking.status === "cancelled") {
+    return (
+      <section className="px-6 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-gray-900">
+          This booking expired
+        </h1>
+        <p className="mt-3 text-gray-600">
+          Unpaid bookings are released after 15 minutes. Please book again.
+        </p>
+        <Link
+          to="/cars"
+          className="mt-6 inline-block rounded-full bg-yellow-500 px-8 py-3 font-semibold text-gray-900 hover:bg-yellow-400"
+        >
+          Browse Vehicles
         </Link>
       </section>
     );

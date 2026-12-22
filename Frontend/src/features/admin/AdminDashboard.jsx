@@ -1,26 +1,40 @@
-import { Car, CheckCircle, KeyRound, ClipboardList } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Car, CheckCircle, KeyRound, Clock } from "lucide-react";
 import { useVehicles } from "../../hooks/useVehicles";
-import { useBookings } from "../../hooks/useBookings";
+import client from "../../api/client";
 
 function AdminDashboard() {
   const { vehicles } = useVehicles();
-  const { bookings } = useBookings();
+  const [bookings, setBookings] = useState([]);
 
-  const revenue = bookings.reduce((sum, b) => sum + b.total, 0);
+  useEffect(() => {
+    client
+      .get("/bookings")
+      .then(({ data }) => setBookings(data.bookings))
+      .catch(() => {});
+  }, []);
+
+  const count = (...statuses) =>
+    bookings.filter((b) => statuses.includes(b.status)).length;
+
+  // Revenue only counts bookings that were actually paid.
+  const revenue = bookings
+    .filter((b) => ["paid", "signed", "completed"].includes(b.status))
+    .reduce((sum, b) => sum + b.total, 0);
 
   const stats = [
     { icon: Car, label: "Total Vehicles", value: vehicles.length },
     {
       icon: CheckCircle,
-      label: "Available",
+      label: "Available Vehicles",
       value: vehicles.filter((v) => v.available).length,
     },
     {
       icon: KeyRound,
-      label: "Booked",
-      value: vehicles.filter((v) => !v.available).length,
+      label: "Active Bookings",
+      value: count("paid", "signed"),
     },
-    { icon: ClipboardList, label: "Bookings", value: bookings.length },
+    { icon: Clock, label: "Awaiting Payment", value: count("pending") },
   ];
 
   return (
@@ -43,7 +57,7 @@ function AdminDashboard() {
         </div>
 
         <div className="mt-6 rounded-2xl bg-gray-900 p-8 text-white">
-          <p className="text-sm text-gray-300">Total Revenue</p>
+          <p className="text-sm text-gray-300">Total Revenue (paid bookings)</p>
           <p className="mt-2 font-display text-4xl font-bold text-yellow-500">
             KES {revenue.toLocaleString()}
           </p>

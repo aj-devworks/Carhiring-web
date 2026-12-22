@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Car, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 
-const links = [
+const publicLinks = [
   { to: "/", label: "Home" },
   { to: "/cars", label: "Cars" },
   { to: "/bikes", label: "Bikes" },
@@ -13,23 +13,27 @@ const links = [
   { to: "/contact", label: "Contact" },
 ];
 
+const clientLinks = [{ to: "/my-bookings", label: "My Bookings" }];
+
+const adminLinks = [
+  { to: "/admin", label: "Dashboard", end: true },
+  { to: "/admin/vehicles", label: "Vehicles" },
+  { to: "/admin/bookings", label: "Bookings" },
+];
+
 function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const roleLinks =
-    user?.role === "admin"
-      ? [
-          { to: "/admin", label: "Dashboard", end: true },
-          { to: "/admin/vehicles", label: "Manage Vehicles" },
-          { to: "/admin/bookings", label: "Bookings" },
-        ]
-      : user?.role === "client"
-        ? [{ to: "/my-bookings", label: "My Bookings" }]
-        : [];
+  const isAdmin = user?.role === "admin";
 
-  const allLinks = [...links, ...roleLinks];
+  // Admins only see their own pages. Everyone else sees the public site.
+  const allLinks = isAdmin
+    ? adminLinks
+    : user?.role === "client"
+      ? [...publicLinks, ...clientLinks]
+      : publicLinks;
 
   const handleLogout = () => {
     logout();
@@ -46,15 +50,20 @@ function Navbar() {
     <header className="bg-white shadow">
       <nav className="flex items-center justify-between px-6 py-4">
         <Link
-          to="/"
+          to={isAdmin ? "/admin" : "/"}
           className="flex items-center gap-2 text-xl font-bold text-gray-900"
         >
           <Car size={24} className="text-yellow-500" />
           OmarRaam
+          {isAdmin && (
+            <span className="rounded-full bg-gray-900 px-2 py-0.5 text-xs font-semibold text-yellow-500">
+              Admin
+            </span>
+          )}
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden gap-5 md:flex">
+        <div className="hidden gap-6 md:flex">
           {allLinks.map(({ to, label, end }) => (
             <NavLink key={to} to={to} end={end} className={navLinkClass}>
               {label}

@@ -1,15 +1,62 @@
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle, KeyRound, MapPin, IdCard } from "lucide-react";
-import { useVehicles } from "../../hooks/useVehicles";
+import client, { imageUrl } from "../../api/client";
+
+const formatDate = (s) => new Date(`${s}T00:00:00`).toLocaleDateString();
+
 function Confirmation() {
-  const { vehicles } = useVehicles();
-  const { id } = useParams();
-  const { state } = useLocation();
-  const vehicle = vehicles.find((v) => v.id === Number(id));
+  const { id } = useParams(); // booking id
+  const navigate = useNavigate();
 
-  if (!vehicle || !state) return <Navigate to="/cars" replace />;
+  const [booking, setBooking] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const { startDate, endDate, days, total, reference } = state;
+  useEffect(() => {
+    let cancelled = false;
+
+    client
+      .get(`/bookings/${id}`)
+      .then(({ data }) => {
+        if (cancelled) return;
+        const b = data.booking;
+        if (b.status === "pending") {
+          navigate(`/payment/${b.id}`, { replace: true });
+        } else if (b.status === "paid") {
+          navigate(`/agreement/${b.id}`, { replace: true });
+        } else {
+          setBooking(b);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate]);
+
+  if (loading) {
+    return <p className="px-6 py-20 text-center text-gray-500">Loading...</p>;
+  }
+
+  if (!booking) {
+    return (
+      <section className="px-6 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-gray-900">
+          Booking not found
+        </h1>
+        <Link to="/cars" className="mt-4 inline-block text-yellow-600">
+          Back to vehicles
+        </Link>
+      </section>
+    );
+  }
+
+  const { vehicle } = booking;
+
   return (
     <section className="px-6 py-12">
       <div className="mx-auto max-w-2xl">
@@ -27,13 +74,13 @@ function Confirmation() {
           <div className="flex items-center justify-between border-b pb-4">
             <p className="text-sm text-gray-500">Booking reference</p>
             <p className="font-bold tracking-wider text-gray-900">
-              {reference}
+              {booking.reference}
             </p>
           </div>
 
           <div className="mt-4 flex gap-4">
             <img
-              src={vehicle.image}
+              src={imageUrl(vehicle.image)}
               alt={vehicle.name}
               className="h-24 w-32 rounded-lg object-cover"
             />
@@ -50,21 +97,27 @@ function Confirmation() {
           <div className="mt-6 space-y-2 text-sm text-gray-600">
             <p className="flex justify-between">
               <span>Pickup</span>
-              <span>{startDate.toLocaleDateString()}</span>
+              <span>{formatDate(booking.startDate)}</span>
             </p>
             <p className="flex justify-between">
               <span>Return</span>
-              <span>{endDate.toLocaleDateString()}</span>
+              <span>{formatDate(booking.endDate)}</span>
             </p>
             <p className="flex justify-between">
               <span>Days</span>
-              <span>{days}</span>
+              <span>{booking.days}</span>
+            </p>
+            <p className="flex justify-between">
+              <span>Signed by</span>
+              <span className="font-display italic text-gray-900">
+                {booking.signedBy}
+              </span>
             </p>
           </div>
 
           <p className="mt-4 flex justify-between border-t pt-4 text-lg font-bold text-gray-900">
             <span>Total paid</span>
-            <span>KES {total.toLocaleString()}</span>
+            <span>KES {booking.total.toLocaleString()}</span>
           </p>
         </div>
 
@@ -86,10 +139,16 @@ function Confirmation() {
           </ul>
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <Link
+            to="/my-bookings"
+            className="rounded-full bg-yellow-500 px-8 py-3 font-semibold text-gray-900 hover:bg-yellow-400"
+          >
+            My Bookings
+          </Link>
           <Link
             to="/"
-            className="inline-block rounded-full bg-yellow-500 px-8 py-3 font-semibold text-gray-900 hover:bg-yellow-400"
+            className="rounded-full border border-gray-300 px-8 py-3 font-semibold text-gray-700 hover:bg-gray-100"
           >
             Back to Home
           </Link>
