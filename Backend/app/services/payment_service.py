@@ -62,6 +62,23 @@ def handle_callback(payload):
         payment_rep.mark_failed(payment, callback.get("ResultDesc", "Payment failed"))
 
 
+def _sync_with_mpesa(payment):
+    """If the callback never arrived, ask Safaricom for the result directly."""
+    if payment.status != "pending" or not payment.checkout_request_id:
+        return payment
+
+    result = mpesa_integ.stk_query(payment.checkout_request_id)
+    if result is None:
+        return payment
+
+    if result["code"] == 0:
+        payment_rep.mark_success(payment, None)  # the query doesn't return a receipt
+        booking_rep.update_status(payment.booking, "paid")
+    else:
+        payment_rep.mark_failed(payment, result["description"])
+    return payment
+
+
 def get_payment_status(booking_id, user_id, role):
     # This also checks that the booking belongs to the user.
     booking_service.get_booking(booking_id, user_id, role)
@@ -69,4 +86,4 @@ def get_payment_status(booking_id, user_id, role):
     payment = payment_rep.get_latest_for_booking(booking_id)
     if not payment:
         raise AppError("No payment found for this booking", 404)
-    return payment
+    return _sync_with_mpesa(payment)

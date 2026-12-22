@@ -19,6 +19,15 @@ def format_phone(phone):
     return "254" + phone[1:]
 
 
+def _timestamp_and_password():
+    cfg = current_app.config
+    timestamp = datetime.now(ZoneInfo("Africa/Nairobi")).strftime("%Y%m%d%H%M%S")
+    password = base64.b64encode(
+        f"{cfg['MPESA_SHORTCODE']}{cfg['MPESA_PASSKEY']}{timestamp}".encode()
+    ).decode()
+    return timestamp, password
+
+
 def get_access_token():
     cfg = current_app.config
     try:
@@ -29,17 +38,15 @@ def get_access_token():
         )
         response.raise_for_status()
         return response.json()["access_token"]
-    except (requests.RequestException, KeyError, ValueError):
+    except (requests.RequestException, KeyError, ValueError) as e:
+        current_app.logger.error("M-Pesa token error: %s", e)
         raise AppError("Could not reach M-Pesa. Please try again.", 502)
 
 
 def stk_push(phone, amount, reference, description="Car rental"):
     """Sends the payment prompt to the customer's phone."""
     cfg = current_app.config
-    timestamp = datetime.now(ZoneInfo("Africa/Nairobi")).strftime("%Y%m%d%H%M%S")
-    password = base64.b64encode(
-        f"{cfg['MPESA_SHORTCODE']}{cfg['MPESA_PASSKEY']}{timestamp}".encode()
-    ).decode()
+    timestamp, password = _timestamp_and_password()
     msisdn = format_phone(phone)
 
     payload = {
@@ -64,12 +71,17 @@ def stk_push(phone, amount, reference, description="Car rental"):
             timeout=30,
         )
         data = response.json()
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException, ValueError) as e:
+        current_app.logger.error("M-Pesa STK error: %s", e)
         raise AppError("Could not reach M-Pesa. Please try again.", 502)
+
+    current_app.logger.info("M-Pesa STK response: %s", data)
 
     if data.get("ResponseCode") != "0":
         raise AppError(
-            data.get("errorMessage") or data.get("ResponseDescription") or "M-Pesa rejected the request",
+            data.get("errorMessage")
+            or data.get("ResponseDescription")
+            or "M-Pesa rejected the request",
             502,
         )
 
@@ -77,3 +89,38 @@ def stk_push(phone, amount, reference, description="Car rental"):
         "merchant_request_id": data["MerchantRequestID"],
         "checkout_request_id": data["CheckoutRequestID"],
     }
+
+
+def stk_query(checkout_request_id):
+    """Asks Safaricom for the result of a payment.
+
+    Returns {"code": int, "description": str}, or None while it's still processing.
+    """
+    cfg = current_app.config
+    timestamp, password = _timestamp_and_password()
+
+    payload = {
+        "BusinessShortCode": cfg["MPESA_SHORTCODE"],
+        "Password": password,
+        "Timestamp": timestamp,
+        "CheckoutRequestID": checkout_request_id,
+    }
+
+    try:
+        response = requests.post(
+            f"{_base_url()}/mpesa/stkpushquery/v1/query",
+            json=payload,
+            headers={"Authorization": f"Bearer {get_access_token()}"},
+            timeout=20,
+        )
+        data = response.json()
+    except (AppError, requests.RequestException, ValueError):
+        return None
+
+    current_app.logger.info("M-Pesa STK query response: %s", data)
+
+    # No ResultCode means Safaricom is still processing (or the query failed).
+    if "ResultCode" not in data:
+        return None
+
+    return {"code": int(data["ResultCode"]), "description": data.get("ResultDesc", "")}
