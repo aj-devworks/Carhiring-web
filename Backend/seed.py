@@ -5,7 +5,7 @@ from app.repositories import user_rep
 app = create_app()
 
 with app.app_context():
-    email = os.getenv("ADMIN_EMAIL", "admin@omarraam.com")
+    email = os.getenv("ADMIN_EMAIL", "azamtravel23@Gmail.com")
     password = os.getenv("ADMIN_PASSWORD")
 
     if not password:
@@ -14,9 +14,9 @@ with app.app_context():
         print(f"Admin {email} already exists.")
     else:
         user_rep.create(
-            full_name="OmarRaam Admin",
+            full_name="Abdinasir-Osman",
             email=email,
-            phone="0700000000",
+            phone="0759392343",
             password=password,
             role="admin",
         )
