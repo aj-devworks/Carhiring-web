@@ -1,13 +1,25 @@
+import time
+
 from app.repositories import booking_rep, payment_rep
 from app.integrations import mpesa_integ
 from app.services import booking_service
 from app.utils.error_handlers import AppError
 
+# Safaricom's sandbox allows only about 30 calls a minute, so we ask it about
+# a payment at most once every 10 seconds, however often the page checks.
+QUERY_INTERVAL_SECONDS = 10
+_last_query = {}
+
 
 def start_payment(user_id, data):
+    # Release vehicles held by unpaid bookings that have run out of time.
+    booking_rep.expire_stale_pending()
+
     booking = booking_rep.get_by_id(data["booking_id"])
     if not booking or booking.user_id != user_id:
         raise AppError("Booking not found", 404)
+    if booking.status == "cancelled":
+        raise AppError("This booking expired. Please make a new booking.", 409)
     if booking.status != "pending":
         raise AppError("This booking is not waiting for payment", 409)
     if payment_rep.has_successful_payment(booking.id):
@@ -67,9 +79,15 @@ def _sync_with_mpesa(payment):
     if payment.status != "pending" or not payment.checkout_request_id:
         return payment
 
+    # Don't ask Safaricom too often.
+    now = time.monotonic()
+    if now - _last_query.get(payment.id, 0) < QUERY_INTERVAL_SECONDS:
+        return payment
+    _last_query[payment.id] = now
+
     result = mpesa_integ.stk_query(payment.checkout_request_id)
     if result is None:
-        return payment
+        return payment  # still processing, or the query failed. Try again later.
 
     if result["code"] == 0:
         payment_rep.mark_success(payment, None)  # the query doesn't return a receipt

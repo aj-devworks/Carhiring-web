@@ -1,8 +1,16 @@
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select
 from sqlalchemy.orm import joinedload
+
 from app.extensions import db
 from app.models.booking_model import Booking
+from app.models.payment_model import Payment
 
 ACTIVE_STATUSES = ["pending", "paid", "signed"]
+
+HOLD_MINUTES = 15  # how long an unpaid booking keeps a vehicle
+PAYMENT_GRACE_MINUTES = 5  # don't expire a booking with a very recent payment prompt
 
 
 def _with_relations():
@@ -51,6 +59,26 @@ def has_overlap(vehicle_id, start_date, end_date):
         .first()
         is not None
     )
+
+
+def expire_stale_pending():
+    """Cancels unpaid bookings that have held a vehicle for too long."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(minutes=HOLD_MINUTES)
+    grace = now - timedelta(minutes=PAYMENT_GRACE_MINUTES)
+
+    # Bookings with a payment prompt sent very recently are still being paid.
+    in_progress = select(Payment.booking_id).where(
+        Payment.status == "pending", Payment.created_at > grace
+    )
+
+    count = Booking.query.filter(
+        Booking.status == "pending",
+        Booking.created_at < cutoff,
+        ~Booking.id.in_(in_progress),
+    ).update({"status": "cancelled"}, synchronize_session=False)
+    db.session.commit()
+    return count
 
 
 def create(data):

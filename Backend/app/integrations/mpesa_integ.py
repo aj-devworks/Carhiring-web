@@ -1,4 +1,5 @@
 import base64
+import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -8,6 +9,11 @@ from app.utils.error_handlers import AppError
 
 SANDBOX_URL = "https://sandbox.safaricom.co.ke"
 LIVE_URL = "https://api.safaricom.co.ke"
+
+STILL_PROCESSING = 4999
+
+# The access token is valid for about an hour, so we reuse it.
+_token = {"value": None, "expires_at": 0}
 
 
 def _base_url():
@@ -29,6 +35,9 @@ def _timestamp_and_password():
 
 
 def get_access_token():
+    if _token["value"] and time.time() < _token["expires_at"]:
+        return _token["value"]
+
     cfg = current_app.config
     try:
         response = requests.get(
@@ -37,7 +46,10 @@ def get_access_token():
             timeout=15,
         )
         response.raise_for_status()
-        return response.json()["access_token"]
+        data = response.json()
+        _token["value"] = data["access_token"]
+        _token["expires_at"] = time.time() + int(data.get("expires_in", 3599)) - 60
+        return _token["value"]
     except (requests.RequestException, KeyError, ValueError) as e:
         current_app.logger.error("M-Pesa token error: %s", e)
         raise AppError("Could not reach M-Pesa. Please try again.", 502)
@@ -94,7 +106,8 @@ def stk_push(phone, amount, reference, description="Car rental"):
 def stk_query(checkout_request_id):
     """Asks Safaricom for the result of a payment.
 
-    Returns {"code": int, "description": str}, or None while it's still processing.
+    Returns {"code": int, "description": str} once the payment has a final result,
+    or None while it's still processing (or if the query itself failed).
     """
     cfg = current_app.config
     timestamp, password = _timestamp_and_password()
@@ -119,8 +132,14 @@ def stk_query(checkout_request_id):
 
     current_app.logger.info("M-Pesa STK query response: %s", data)
 
-    # No ResultCode means Safaricom is still processing (or the query failed).
+    # No ResultCode means the query failed (for example, we were rate-limited).
     if "ResultCode" not in data:
         return None
 
-    return {"code": int(data["ResultCode"]), "description": data.get("ResultDesc", "")}
+    code = int(data["ResultCode"])
+
+    # The customer hasn't finished yet. This is not a failure.
+    if code == STILL_PROCESSING:
+        return None
+
+    return {"code": code, "description": data.get("ResultDesc", "")}

@@ -28,11 +28,9 @@ def update_vehicle(vehicle_id, data):
 def delete_vehicle(vehicle_id):
     vehicle = get_vehicle(vehicle_id)
 
-    # Past bookings point to this vehicle, so deleting it would break them.
+    # Past bookings point to this vehicle, so it can't be deleted for real.
+    # Archiving hides it everywhere but keeps the booking history intact.
     if vehicle.bookings:
-        raise AppError(
-            "This vehicle has bookings and can't be deleted. Mark it unavailable instead.",
-            409,
-        )
-
-    vehicle_rep.delete(vehicle)
+        vehicle_rep.archive(vehicle)
+    else:
+        vehicle_rep.delete(vehicle)

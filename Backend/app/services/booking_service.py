@@ -14,6 +14,9 @@ def _new_reference():
 
 
 def create_booking(user_id, data):
+    # Free up vehicles held by unpaid bookings before checking availability.
+    booking_rep.expire_stale_pending()
+
     vehicle = vehicle_rep.get_by_id(data["vehicle_id"])
     if not vehicle:
         raise AppError("Vehicle not found", 404)
@@ -54,8 +57,10 @@ def get_booking(booking_id, user_id, role):
 
 
 def list_my_bookings(user_id):
+    booking_rep.expire_stale_pending()
     return booking_rep.get_by_user(user_id)
 
 
 def list_all_bookings():
+    booking_rep.expire_stale_pending()
     return booking_rep.get_all()

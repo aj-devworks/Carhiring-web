@@ -3,14 +3,17 @@ from app.models.vehicle_model import Vehicle
 
 
 def get_all(vehicle_type=None):
-    query = Vehicle.query
+    query = Vehicle.query.filter_by(archived=False)
     if vehicle_type:
         query = query.filter_by(type=vehicle_type)
     return query.order_by(Vehicle.created_at.desc()).all()
 
 
-def get_by_id(vehicle_id):
-    return db.session.get(Vehicle, vehicle_id)
+def get_by_id(vehicle_id, include_archived=False):
+    vehicle = db.session.get(Vehicle, vehicle_id)
+    if vehicle and vehicle.archived and not include_archived:
+        return None
+    return vehicle
 
 
 def create(data):
@@ -29,6 +32,13 @@ def update(vehicle, data):
 
 def set_availability(vehicle, available):
     vehicle.available = available
+    db.session.commit()
+    return vehicle
+
+
+def archive(vehicle):
+    vehicle.archived = True
+    vehicle.available = False
     db.session.commit()
     return vehicle
 
