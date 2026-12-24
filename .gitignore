@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Uploaded photos
+Backend/uploads/
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store

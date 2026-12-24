@@ -2,3 +2,10 @@
 venv/
 __pycache__/  
 upload/
+.env
+.env.*
+!.env.example
+venv/
+Backend/uploads/
+__pycache__/
+node_modules/
