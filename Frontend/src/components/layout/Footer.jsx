@@ -80,11 +80,11 @@ function Footer() {
             </li>
             <li className="flex items-start gap-3">
               <Phone size={16} className="mt-0.5 shrink-0 text-yellow-500" />
-              +254 700 000 000
+              +254 759392343
             </li>
             <li className="flex items-start gap-3">
               <Mail size={16} className="mt-0.5 shrink-0 text-yellow-500" />
-              info@azamcars.com
+              azamtravel23@gmail.com
             </li>
           </ul>
         </div>
