@@ -37,7 +37,7 @@ function AppRoutes() {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/cars" element={<Cars />} />
-        <Route path="/cars/:id" element={<VehicleDetails />} />
+        <Route path="/cars/:slug" element={<VehicleDetails />} />
         <Route path="/bikes" element={<Bike />} />
         <Route path="/group-cars" element={<GroupCars />} />
         <Route path="/tourist" element={<Tourist />} />
