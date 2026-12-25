@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Users, Settings2, Fuel } from "lucide-react";
 import { useVehicles } from "../../hooks/useVehicles";
 import { imageUrl } from "../../api/client";
+import { Helmet } from "react-helmet-async";
 
 function VehicleDetails() {
   const { vehicles, loading } = useVehicles();
@@ -30,6 +31,13 @@ function VehicleDetails() {
 
   return (
     <section className="px-6 py-12">
+      <Helmet>
+        <title>{name} is for rent in Nairobi | AzamCars</title>
+        <meta
+          name="description"
+          content={` Rent a ${name} now at low price with AzamCars`}
+        />
+      </Helmet>
       <div className="mx-auto max-w-5xl">
         <Link
           to="/cars"
@@ -41,13 +49,13 @@ function VehicleDetails() {
         <div className="mt-6 grid gap-10 md:grid-cols-2">
           <img
             src={imageUrl(image)}
-            alt={name}
+            alt={`${name} for Rent in Nairobi`}
             className="h-80 w-full rounded-2xl object-cover shadow"
           />
 
           <div>
             <h1 className="font-display text-4xl font-bold text-gray-900">
-              {name}
+              {name} is for rent in Nairobi
             </h1>
 
             <span
