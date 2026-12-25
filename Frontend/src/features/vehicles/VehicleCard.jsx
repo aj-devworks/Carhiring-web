@@ -10,7 +10,7 @@ function VehicleCard({ vehicle }) {
     <div className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
       <img
         src={imageUrl(image)}
-        alt={name}
+        alt={`${name} available for rent in Nairob `}
         className="h-48 w-full object-cover"
       />
 
