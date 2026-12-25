@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import VehicleCard from "../features/vehicles/VehicleCard";
 import { useVehicles } from "../hooks/useVehicles";
+import { Helmet } from "react-helmet-async";
 const steps = [
   {
     icon: Car,
@@ -36,6 +37,13 @@ function LandingPage() {
   return (
     <>
       {/* Hero */}
+      <Helmet>
+        <title>Car Rental Nairobi | Affordable Vehicle Hire</title>
+        <meta
+          name="description"
+          content="Book affordable rental cars in Nairobi. Find reliable vehicles for business, travel and leisure."
+        />
+      </Helmet>
       <section className="relative h-[90vh] w-full overflow-hidden">
         <video
           className="absolute inset-0 h-full w-full object-cover"
@@ -54,7 +62,7 @@ function LandingPage() {
           </p>
 
           <h1 className="font-display text-5xl font-extrabold leading-tight md:text-7xl">
-            Drive Your Dream Car with
+            Car Rental Nairobi
             <br />
             <span className="text-blue-600">Azam</span>
             <span className="text-yellow-700">Cars</span>
