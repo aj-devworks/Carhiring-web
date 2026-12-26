@@ -1,8 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Users, Settings2, Fuel } from "lucide-react";
-import { useVehicles } from "../../hooks/useVehicles";
-import { imageUrl } from "../../api/client";
 import { Helmet } from "react-helmet-async";
+import { useVehicles } from "../../hooks/useVehicles";
+import { FALLBACK_IMAGE, imageUrl } from "../../api/client";
 
 function VehicleDetails() {
   const { vehicles, loading } = useVehicles();
@@ -35,9 +35,10 @@ function VehicleDetails() {
         <title>{name} is for rent in Nairobi | AzamCars</title>
         <meta
           name="description"
-          content={` Rent a ${name} now at low price with AzamCars`}
+          content={`Rent a ${name} in Nairobi at KES ${pricePerDay.toLocaleString()} per day with AzamCars.`}
         />
       </Helmet>
+
       <div className="mx-auto max-w-5xl">
         <Link
           to="/cars"
@@ -49,7 +50,11 @@ function VehicleDetails() {
         <div className="mt-6 grid gap-10 md:grid-cols-2">
           <img
             src={imageUrl(image)}
-            alt={`${name} for Rent in Nairobi`}
+            alt={`${name} for rent in Nairobi`}
+            onError={(e) => {
+              e.currentTarget.onerror = null; // stops an endless retry loop
+              e.currentTarget.src = FALLBACK_IMAGE;
+            }}
             className="h-80 w-full rounded-2xl object-cover shadow"
           />
 

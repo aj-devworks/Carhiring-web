@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Users, Settings2, Fuel } from "lucide-react";
-import { imageUrl } from "../../api/client";
+import { FALLBACK_IMAGE, imageUrl } from "../../api/client";
 
 function VehicleCard({ vehicle }) {
   const { id, name, image, seats, transmission, fuel, pricePerDay, available } =
@@ -10,7 +10,11 @@ function VehicleCard({ vehicle }) {
     <div className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
       <img
         src={imageUrl(image)}
-        alt={`${name} available for rent in Nairob `}
+        alt={name}
+        onError={(e) => {
+          e.currentTarget.onerror = null; // stops an endless retry loop
+          e.currentTarget.src = FALLBACK_IMAGE;
+        }}
         className="h-48 w-full object-cover"
       />
 

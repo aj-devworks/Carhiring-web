@@ -15,6 +15,10 @@ client.interceptors.request.use((config) => {
 // Photos uploaded through the backend live on the Flask server.
 export const imageUrl = (path) =>
   path?.startsWith("/uploads") ? `${API_URL}${path}` : path;
+// Shown when a vehicle photo can't be loaded.
+export const FALLBACK_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" fill="#9ca3af" font-family="sans-serif" font-size="28" text-anchor="middle">Photo unavailable</text></svg>',
+)}`;
 
 // Turns an API error into a message you can show in a toast.
 export const getErrorMessage = (error) =>
