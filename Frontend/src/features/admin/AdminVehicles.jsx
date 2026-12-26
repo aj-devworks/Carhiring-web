@@ -63,6 +63,24 @@ function AdminVehicles() {
     updateVehicle(vehicle.id, { pricePerDay: price }, "Price updated");
   };
 
+  const handlePhotoChange = async (vehicle, event) => {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // lets the same file be chosen again later
+    if (!file) return;
+
+    const form = new FormData();
+    form.append("image", file);
+
+    const toastId = toast.loading("Uploading photo...");
+    try {
+      await client.patch(`/vehicles/${vehicle.id}`, form);
+      toast.success("Photo updated", { id: toastId });
+      refresh();
+    } catch (error) {
+      toast.error(getErrorMessage(error), { id: toastId });
+    }
+  };
+
   const handleRemove = async (vehicle) => {
     if (!window.confirm(`Delete ${vehicle.name}?`)) return;
     try {
@@ -204,11 +222,22 @@ function AdminVehicles() {
               {vehicles.map((v) => (
                 <tr key={v.id} className="border-t">
                   <td className="px-6 py-4">
-                    <img
-                      src={imageUrl(v.image)}
-                      alt={v.name}
-                      className="h-12 w-16 rounded-lg object-cover"
-                    />
+                    <label className="block w-16 cursor-pointer">
+                      <img
+                        src={imageUrl(v.image)}
+                        alt={v.name}
+                        className="h-12 w-16 rounded-lg bg-gray-100 object-cover"
+                      />
+                      <span className="mt-1 block text-center text-[11px] font-medium text-yellow-700 hover:underline">
+                        Change
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => handlePhotoChange(v, e)}
+                      />
+                    </label>
                   </td>
                   <td className="px-6 py-4 font-medium text-gray-900">
                     {v.name}
